@@ -1,3 +1,5 @@
+export const maxDuration = 300; // Claude calls can run past the default timeout
+
 import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";

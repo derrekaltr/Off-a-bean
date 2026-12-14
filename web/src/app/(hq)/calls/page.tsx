@@ -1,3 +1,5 @@
+export const maxDuration = 300; // Claude calls can run past the default timeout
+
 import Link from "next/link";
 import { desc } from "drizzle-orm";
 import { formatDistanceToNow } from "date-fns";

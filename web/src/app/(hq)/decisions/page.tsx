@@ -1,3 +1,5 @@
+export const maxDuration = 300; // Claude calls can run past the default timeout
+
 import { desc } from "drizzle-orm";
 import { format } from "date-fns";
 import { db } from "@/db";
