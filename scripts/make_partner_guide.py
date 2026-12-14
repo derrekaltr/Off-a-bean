@@ -1,290 +1,252 @@
 #!/usr/bin/env python3
-"""Generate the partner SOP/tutorial PDF for Off a Bean HQ.
+"""Partner SOP PDF for Off a Bean HQ — step-by-step with real mobile
+screenshots (captured from production into .context/sop/).
 
-Output: .context/Off-a-Bean-HQ-Partner-Guide.pdf  (contains the passcode —
-keep it out of git; .context/ is ignored).
+Output: .context/Off-a-Bean-HQ-Partner-Guide.pdf (contains the passcode;
+.context/ is gitignored).
 """
 import pathlib
 
+from PIL import Image as PILImage
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import (
-    HRFlowable, Image, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table,
-    TableStyle,
+    HRFlowable, Image, KeepTogether, PageBreak, Paragraph,
+    SimpleDocTemplate, Spacer, Table, TableStyle,
 )
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / ".context" / "Off-a-Bean-HQ-Partner-Guide.pdf"
-SHOTS = ROOT / ".context"
+SOP = ROOT / ".context" / "sop"
 
-# Brand palette
 ESPRESSO = colors.HexColor("#2b2118")
 CARAMEL = colors.HexColor("#8b5a2b")
 CARAMEL_DARK = colors.HexColor("#6e4418")
 CREAM = colors.HexColor("#faf6f0")
 CREMA = colors.HexColor("#f6efe4")
 SOFT = colors.HexColor("#6f6050")
-MINT = colors.HexColor("#1a7f37")
+BORDER = colors.HexColor("#e2d7c6")
 
 ss = getSampleStyleSheet()
-H1 = ParagraphStyle("H1", parent=ss["Title"], textColor=ESPRESSO, fontSize=26,
-                    leading=31, alignment=0, spaceAfter=2)
-H2 = ParagraphStyle("H2", parent=ss["Heading1"], textColor=CARAMEL_DARK,
-                    fontSize=15, leading=19, spaceBefore=14, spaceAfter=4)
-H3 = ParagraphStyle("H3", parent=ss["Heading2"], textColor=ESPRESSO,
-                    fontSize=11.5, leading=15, spaceBefore=8, spaceAfter=2)
+H1 = ParagraphStyle("H1", parent=ss["Title"], textColor=ESPRESSO,
+                    fontSize=25, leading=30, alignment=0, spaceAfter=2)
+FLOW = ParagraphStyle("Flow", parent=ss["Heading1"], textColor=CREAM,
+                      fontSize=13, leading=17, backColor=ESPRESSO,
+                      borderPadding=(7, 10, 7, 10), spaceBefore=16,
+                      spaceAfter=8)
 BODY = ParagraphStyle("Body", parent=ss["Normal"], textColor=ESPRESSO,
-                      fontSize=10, leading=14.5, spaceAfter=5)
-MUTED = ParagraphStyle("Muted", parent=BODY, textColor=SOFT, fontSize=9,
-                       leading=13)
-STEP = ParagraphStyle("Step", parent=BODY, leftIndent=16, bulletIndent=2)
+                      fontSize=10, leading=14.5, spaceAfter=4)
+STEPTXT = ParagraphStyle("StepTxt", parent=BODY, fontSize=10.5, leading=15)
+MUTED = ParagraphStyle("Muted", parent=BODY, textColor=SOFT, fontSize=8.5,
+                       leading=12)
 
 
-
-CELL = ParagraphStyle("Cell", parent=ss["Normal"], fontSize=8.5, leading=11.5,
-                      textColor=ESPRESSO)
-CELL_B = ParagraphStyle("CellB", parent=CELL, fontName="Helvetica-Bold",
-                        textColor=CARAMEL_DARK)
-CELL_H = ParagraphStyle("CellH", parent=CELL, fontName="Helvetica-Bold",
-                        textColor=CREAM)
-
-def mk_rows(rows):
-    out = [[Paragraph(c, CELL_H) for c in rows[0]]]
-    for r in rows[1:]:
-        out.append([Paragraph(r[0], CELL_B)] + [Paragraph(c, CELL) for c in r[1:]])
-    return out
-
-def bullet(text, style=BODY):
-    return Paragraph(f"<bullet>&bull;</bullet> {text}",
-                     ParagraphStyle("b", parent=style, leftIndent=12,
-                                    bulletIndent=0))
+MAX_H = 4.6 * inch
 
 
-def callout(text):
-    tbl = Table([[Paragraph(text, BODY)]], colWidths=[6.6 * inch])
-    tbl.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), CREMA),
-        ("BOX", (0, 0), (-1, -1), 1, CARAMEL),
-        ("LEFTPADDING", (0, 0), (-1, -1), 12),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 12),
-        ("TOPPADDING", (0, 0), (-1, -1), 9),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
-        ("ROUNDEDCORNERS", [8, 8, 8, 8]),
+def img_flowable(name: str, width: float) -> Image:
+    path = SOP / name
+    with PILImage.open(path) as im:
+        w, h = im.size
+    pic = Image(str(path))
+    pic.drawWidth = width
+    pic.drawHeight = width * h / w
+    if pic.drawHeight > MAX_H:  # cap tall shots so they always fit a page
+        pic.drawWidth *= MAX_H / pic.drawHeight
+        pic.drawHeight = MAX_H
+    return pic
+
+
+def _aspect(name: str) -> float:
+    with PILImage.open(SOP / name) as im:
+        return im.size[0] / im.size[1]
+
+
+def step(n: int, text: str, shot: str | None, wide: bool = False):
+    """A numbered step. Tall phone shots sit beside the text; wide element
+    crops go underneath it, full width."""
+    num = Paragraph(
+        f'<font color="#8b5a2b"><b>{n}</b></font>',
+        ParagraphStyle("n", parent=ss["Normal"], fontSize=17, leading=19))
+    txt = Paragraph(text, STEPTXT)
+    if shot is not None and wide and _aspect(shot) < 1.2:
+        wide = False  # actually a tall screenshot — put it beside the text
+    if shot is None:
+        t = Table([[num, txt]], colWidths=[0.42 * inch, 6.1 * inch])
+    elif wide:
+        pic = img_flowable(shot, 4.9 * inch)
+        t = Table([[num, txt], ["", pic]],
+                  colWidths=[0.42 * inch, 6.1 * inch])
+    else:
+        pic = img_flowable(shot, 2.05 * inch)
+        t = Table([[num, txt, pic]],
+                  colWidths=[0.42 * inch, 3.95 * inch, 2.15 * inch])
+    t.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LINEBELOW", (0, -1), (-1, -1), 0.5, BORDER),
+        ("TOPPADDING", (0, 0), (-1, 0), 7),
+        ("BOTTOMPADDING", (0, -1), (-1, -1), 9),
+        ("LEFTPADDING", (0, 0), (0, -1), 0),
     ]))
-    return tbl
+    return t
 
 
-def shot(name, width):
-    p = SHOTS / name
-    if not p.exists():
-        return Spacer(1, 1)
-    img = Image(str(p))
-    ratio = img.imageHeight / img.imageWidth
-    img.drawWidth = width
-    img.drawHeight = width * ratio
-    return img
+def flow(title: str) -> Paragraph:
+    return Paragraph(title, FLOW)
 
 
 story = []
 
-# ---------------- Page 1: cover / getting in ----------------
+# ---------- cover ----------
 story.append(Paragraph("Off a Bean HQ", H1))
-story.append(Paragraph("Partner guide &amp; SOP — how we run the buildout",
-                       ParagraphStyle("sub", parent=BODY, textColor=SOFT,
-                                      fontSize=12, leading=16)))
-story.append(Spacer(1, 6))
+story.append(Paragraph(
+    "Partner SOP — every flow, step by step, exactly as it looks on your "
+    "phone.", ParagraphStyle("sub", parent=BODY, textColor=SOFT,
+                             fontSize=11.5, leading=15)))
+story.append(Spacer(1, 4))
 story.append(HRFlowable(width="100%", thickness=1.5, color=CARAMEL))
-story.append(Spacer(1, 10))
-
-story.append(Paragraph(
-    "HQ is our shared command center for opening the coffee shop. Everything "
-    "lives in one place: the opening roadmap, live retail listings in Wynwood "
-    "&amp; Edgewater, our budget, vendor quotes, call recordings, and the "
-    "decisions we've locked in. An AI advisor sits across all of it and gives "
-    "blunt, Miami-specific guidance whenever you ask.", BODY))
 story.append(Spacer(1, 6))
+story.append(Paragraph(
+    "<b>HQ:</b> https://off-a-bean-hq.vercel.app &nbsp;·&nbsp; "
+    "<b>Passcode:</b> offabean-8912 &nbsp;·&nbsp; keep both inside the "
+    "partner group.", BODY))
 
-story.append(callout(
-    "<b>Getting in (30 seconds)</b><br/>"
-    "1. Open <b>https://off-a-bean-hq.vercel.app</b> on your phone or laptop."
-    "<br/>"
-    "2. Type your <b>first name</b> (it tags what you do) and the passcode: "
-    "<b>offabean-8912</b><br/>"
-    "3. That's it — you stay logged in for 90 days. "
-    "Tip: on iPhone, tap Share → <b>Add to Home Screen</b> so it opens like "
-    "an app."))
+# ---------- SOP 1: log in ----------
+story.append(flow("SOP 1 — Get in (first time: 30 seconds)"))
+story.append(step(1,
+    "Open <b>off-a-bean-hq.vercel.app</b> in Safari or Chrome on your "
+    "phone. You'll land on this screen.", "01-login.png"))
+story.append(step(2,
+    "Type your <b>first name</b> and the passcode <b>offabean-8912</b>, "
+    "then tap <b>Enter HQ</b>. You stay signed in for 90 days. "
+    "<i>Tip: tap Share → Add to Home Screen so it opens like an app.</i>",
+    "02-login-filled.png"))
+
+# ---------- SOP 2: pulse ----------
+story.append(flow("SOP 2 — Daily glance at Pulse (2 minutes)"))
+story.append(step(1,
+    "The home tab is <b>Pulse</b>. Read the four tiles top to bottom: "
+    "buildout %, money committed, active listings, and anything "
+    "<b>blocked</b>. If a blocked task is yours, unblock it or say what "
+    "you need in the group chat.", "03-pulse.png"))
+story.append(step(2,
+    "Tap <b>Ask the advisor</b> whenever you want a fresh read. It looks "
+    "at the real numbers on the page and answers in about a minute with "
+    "concrete next steps. We read its take together at the weekly sync.",
+    "04-advisor-card.png", wide=True))
+
+story.append(PageBreak())
+
+# ---------- SOP 3: roadmap ----------
+story.append(flow("SOP 3 — Work the Roadmap"))
+story.append(step(1,
+    "Open <b>Roadmap</b>. Tasks are grouped into the 7 phases of opening "
+    "(formation → launch). To add one: type it, pick the phase, put your "
+    "name as owner, set a due date, tap <b>Add</b>.",
+    "05-roadmap-add.png", wide=True))
+story.append(step(2,
+    "When you start or finish a task, change its status with the "
+    "dropdown on the row: <b>todo → doing → done</b>. Stuck on someone "
+    "else? Set it to <b>blocked</b> — it shows up on everyone's Pulse.",
+    "06-task-row.png", wide=True))
+
+# ---------- SOP 4: site hunt ----------
+story.append(flow("SOP 4 — When a listing text hits the group chat"))
+story.append(step(1,
+    "A scanner checks Crexi + CommercialCafe at <b>9 AM and 5 PM</b> for "
+    "Wynwood/Edgewater retail, 1,500–3,000 sqft. New finds get texted to "
+    "the chat and appear in <b>Site Hunt</b>.", None))
+story.append(step(2,
+    "Each card shows size, asking rate, ≈monthly rent, and the "
+    "<b>advisor's verdict with a realistic offer range</b>. Tap anywhere "
+    "on the card to open the full listing with photos and the broker's "
+    "contact.", "07-listing-card.png"))
+story.append(step(3,
+    "If it's worth a look: say so in the chat and add a task on the "
+    "Roadmap (e.g. “Tour 2125 Biscayne”) with an owner. Good "
+    "Wynwood spaces go in days — don't sit on them.", None))
+
+story.append(PageBreak())
+
+# ---------- SOP 5: calls ----------
+story.append(flow("SOP 5 — After every partner call: audio → to-dos"))
+story.append(step(1,
+    "Record the call (iPhone Voice Memos, Zoom — anything). Same day, "
+    "open <b>Calls</b>, give it a title, pick the file, tap "
+    "<b>Upload</b>. Up to 500MB. No recording? Use <i>“…or paste a "
+    "transcript instead”</i> below the form.",
+    "08-call-upload.png", wide=True))
+story.append(step(2,
+    "Wait ~10–20 min. It transcribes privately on our own machine, then "
+    "the advisor writes a digest. The call turns green "
+    "(<b>digested</b>) in the list — tap it.", "09-calls-list.png"))
+story.append(step(3,
+    "Read the digest: <b>The gist · Decisions made · Action items · "
+    "Open questions</b>. The full transcript is underneath if you need "
+    "the exact words.", "10-call-digest.png"))
+story.append(step(4,
+    "Under <b>Push to roadmap</b>, tap <b>→ Roadmap</b> on every action "
+    "item worth keeping. The button flips to <b>✓ Added</b>. Owners in "
+    "parentheses (e.g. “(Mike)”) carry over automatically.",
+    "12-push-added.png", wide=True))
+story.append(step(5,
+    "Pushed items land at the top of the Roadmap in <b>From calls</b>. "
+    "At the next sync we sort them into real phases, set dates, and "
+    "work them like any other task.", "13-inbox.png", wide=True))
+
+story.append(PageBreak())
+
+# ---------- SOP 6: budget ----------
+story.append(flow("SOP 6 — The moment you spend or commit money"))
+story.append(step(1,
+    "Open <b>Budget</b>, find the line (or add one with the form at the "
+    "top: label, category, planned $).", None))
+story.append(step(2,
+    "Type what it actually cost in <b>actual $</b> and flip the "
+    "dropdown: <b>estimate → committed</b> (signed/ordered) <b>→ paid</b> "
+    "(money left the account). It saves when you tap away. Pulse's "
+    "“Committed” number is only as honest as this.",
+    "14-budget-row.png", wide=True))
+
+# ---------- SOP 7: vendors ----------
+story.append(flow("SOP 7 — Every vendor conversation gets logged"))
+story.append(step(1,
+    "Talked to a roaster, GC, espresso rep, POS vendor? Open "
+    "<b>Vendors</b>, add them (name, type, quote if you got one), and "
+    "keep their stage current with the dropdown: <b>researching → "
+    "contacted → quoted → selected / passed</b>.",
+    "15-vendor-row.png", wide=True))
+
+# ---------- SOP 8: decisions ----------
+story.append(flow("SOP 8 — Lock in decisions so nobody relitigates them"))
+story.append(step(1,
+    "Whenever we make a real call (concept, budget cap, neighborhood, "
+    "vendor pick), log it in <b>Decisions</b>: title, one line of what "
+    "we decided, links if there are docs. Your name and the date attach "
+    "automatically.", "16-decision-form.png", wide=True))
+
 story.append(Spacer(1, 10))
-
-story.append(Paragraph("The tabs at a glance", H2))
-tab_rows = [
-    ["Tab", "What it's for", "What you do there"],
-    ["Pulse", "State of the business at a glance",
-     "Check progress %, money committed, what's blocked"],
-    ["Roadmap", "Every task to get us open, in 7 phases",
-     "Claim tasks, set status (todo → doing → done / blocked)"],
-    ["Site Hunt", "Live retail listings, scanned twice daily",
-     "Browse spaces + the advisor's offer guidance; tap a card to open "
-     "the listing"],
-    ["Calls", "Drop recordings of our calls",
-     "Upload audio → get a digest → push action items to the Roadmap"],
-    ["Budget", "Planned vs. actual spend",
-     "Add line items, fill in actuals as money moves"],
-    ["Vendors", "Roasters, GCs, espresso, POS pipeline",
-     "Track who we've contacted, quotes, who we picked"],
-    ["Decisions", "The calls we've made, on the record",
-     "Log decisions so nobody relitigates them later"],
-]
-tt = Table(mk_rows(tab_rows), colWidths=[0.9 * inch, 2.4 * inch, 3.1 * inch])
-tt.setStyle(TableStyle([
-    ("BACKGROUND", (0, 0), (-1, 0), ESPRESSO),
-    ("TEXTCOLOR", (0, 0), (-1, 0), CREAM),
-    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
-    ("TEXTCOLOR", (0, 1), (0, -1), CARAMEL_DARK),
-    ("FONTSIZE", (0, 0), (-1, -1), 8.5),
-    ("LEADING", (0, 0), (-1, -1), 11.5),
-    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, CREMA]),
-    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#e2d7c6")),
-    ("VALIGN", (0, 0), (-1, -1), "TOP"),
-    ("LEFTPADDING", (0, 0), (-1, -1), 7),
-    ("RIGHTPADDING", (0, 0), (-1, -1), 7),
-    ("TOPPADDING", (0, 0), (-1, -1), 5),
-    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-]))
-story.append(tt)
+story.append(Paragraph("If something breaks or looks stuck", FLOW))
+story.append(Paragraph(
+    "A call stuck on “waiting for transcription” for over an "
+    "hour, a tab erroring, no listing texts for days — text Derrek. "
+    "Everything has logs. The advisor's notes are guidance from live "
+    "data, not an appraisal; if a number it quotes looks stale, fix the "
+    "data and ask it again.", BODY))
 story.append(Spacer(1, 8))
-story.append(Paragraph(
-    "<b>The advisor button appears on every tab.</b> Tap it and it reads "
-    "whatever's on that page — the real numbers, tasks, quotes — and gives "
-    "its take with concrete next steps. Give it a minute to think.", BODY))
-story.append(PageBreak())
-
-# ---------------- Page 2: Site hunt + texts ----------------
-story.append(Paragraph("Finding our space (Site Hunt)", H2))
-story.append(Paragraph(
-    "A scanner checks Crexi and CommercialCafe <b>twice a day (9 AM &amp; "
-    "5 PM)</b> for retail-for-lease in Wynwood and Edgewater between "
-    "1,500–3,000 sqft. Three things happen automatically:", BODY))
-story.append(bullet("<b>New listings get texted to our group chat</b> with "
-                    "size, price, and the advisor's verdict."))
-story.append(bullet("The <b>Site Hunt tab</b> updates with every active "
-                    "listing — photos, ≈monthly rent, and the advisor's "
-                    "realistic offer range (good deal / fair / overpriced)."))
-story.append(bullet("A public read-only board mirrors it at "
-                    "<b>derrekaltr.github.io/Off-a-bean</b> — fine to share, "
-                    "no login."))
-story.append(Spacer(1, 4))
-story.append(Paragraph(
-    "<b>SOP — when a listing text lands:</b> open it, and if it looks real, "
-    "say so in the chat and log a task on the Roadmap to book a tour. The "
-    "advisor's offer range is the starting point for any conversation with "
-    "the broker — not gospel, but grounded in the live comps it scans.", BODY))
-story.append(Spacer(1, 10))
-
-story.append(Paragraph("Partner calls → to-dos (Calls)", H2))
-story.append(Paragraph(
-    "Any time we have a partner call, record it (iPhone Voice Memos, Zoom — "
-    "anything). Then:", BODY))
-for i, s in enumerate([
-    "Open <b>Calls</b> → give it a title → pick the file → <b>Upload</b>. "
-    "Files up to 500MB are fine.",
-    "Wait ~10–20 minutes. The audio is transcribed privately on our own "
-    "hardware (it never goes to a transcription service), then the advisor "
-    "writes a digest: <b>The gist · Decisions made · Action items · Open "
-    "questions</b>.",
-    "Open the call, review the digest, and tap <b>→ Roadmap</b> on each "
-    "action item worth keeping. They land in the <b>From calls</b> inbox "
-    "at the top of the Roadmap with the owner already attached.",
-    "No recording? Tap <i>“…or paste a transcript instead”</i> and the digest "
-    "runs immediately.",
-], 1):
-    story.append(Paragraph(f"<b>{i}.</b> {s}", STEP))
-story.append(Spacer(1, 6))
-story.append(shot("hq_call_detail.png", 2.4 * inch))
-story.append(Paragraph("A digested call: decisions, action items, and "
-                       "one-tap push to the Roadmap.", MUTED))
-story.append(PageBreak())
-
-# ---------------- Page 3: working rhythm / SOP ----------------
-story.append(Paragraph("Our working rhythm (the actual SOP)", H2))
-rows = [
-    ["When", "Who", "What"],
-    ["Daily (2 min)", "Everyone",
-     "Glance at Pulse. If something's red/blocked and it's yours, unblock it "
-     "or say what you need in the group chat."],
-    ["When a listing text lands", "First to see it",
-     "React in the chat: tour it, pass, or question. Don't let good spaces "
-     "sit — Wynwood moves in days."],
-    ["After every partner call", "Whoever recorded",
-     "Upload the audio to Calls the same day; push the action items."],
-    ["When you spend or commit money", "Whoever spent it",
-     "Update the Budget line's actual $ and flip it to committed/paid. "
-     "Pulse's 'Committed' number is only as honest as this."],
-    ["When you talk to a vendor", "Whoever talked",
-     "Update their stage + quote in Vendors. Add new ones as you find them."],
-    ["When we make a call on anything", "Anyone",
-     "Log it in Decisions with a line of context. Future-us will thank you."],
-    ["Weekly partner sync", "All",
-     "Open Pulse, tap Ask the advisor, read its take together, then walk "
-     "the Roadmap's 'doing' and 'blocked' lists."],
-]
-t2 = Table(mk_rows(rows), colWidths=[1.5 * inch, 1.1 * inch, 3.8 * inch])
-t2.setStyle(TableStyle([
-    ("BACKGROUND", (0, 0), (-1, 0), ESPRESSO),
-    ("TEXTCOLOR", (0, 0), (-1, 0), CREAM),
-    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
-    ("TEXTCOLOR", (0, 1), (0, -1), CARAMEL_DARK),
-    ("FONTSIZE", (0, 0), (-1, -1), 8.5),
-    ("LEADING", (0, 0), (-1, -1), 11.5),
-    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, CREMA]),
-    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#e2d7c6")),
-    ("VALIGN", (0, 0), (-1, -1), "TOP"),
-    ("LEFTPADDING", (0, 0), (-1, -1), 7),
-    ("RIGHTPADDING", (0, 0), (-1, -1), 7),
-    ("TOPPADDING", (0, 0), (-1, -1), 5),
-    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-]))
-story.append(t2)
-story.append(Spacer(1, 12))
-
-story.append(Paragraph("FAQ", H2))
-faqs = [
-    ("A call says “digest pending” or “waiting for transcription”.",
-     "Normal — transcription runs every 10 minutes on our machine. If it's "
-     "been over an hour, tell Derrek."),
-    ("Can I edit a task's phase or title?",
-     "Not yet — delete and re-add it (x on the row). Status, owner and due "
-     "date are set when you add it."),
-    ("Is this stuff private?",
-     "HQ needs the passcode — don't share it outside the partner group. The "
-     "GitHub listings board is public but read-only and contains only "
-     "listings. Call audio lives at an unguessable private link."),
-    ("The advisor seems wrong.",
-     "It argues from the data on the page. If a number it used is stale "
-     "(budget actuals, vendor quotes), fix the data and ask again. It's "
-     "guidance, not an appraisal."),
-    ("Something's broken.",
-     "Text Derrek — the scanner, transcriber, and site all have logs."),
-]
-for q, a in faqs:
-    story.append(Paragraph(f"<b>{q}</b>", H3))
-    story.append(Paragraph(a, BODY))
-
-story.append(Spacer(1, 14))
 story.append(HRFlowable(width="100%", thickness=1, color=CARAMEL))
-story.append(Spacer(1, 4))
+story.append(Spacer(1, 3))
 story.append(Paragraph(
-    "Off a Bean · HQ: off-a-bean-hq.vercel.app · passcode in this doc · "
-    "listings board: derrekaltr.github.io/Off-a-bean", MUTED))
+    "Off a Bean · HQ: off-a-bean-hq.vercel.app · public listings board: "
+    "derrekaltr.github.io/Off-a-bean", MUTED))
 
 doc = SimpleDocTemplate(
     str(OUT), pagesize=letter,
-    leftMargin=0.8 * inch, rightMargin=0.8 * inch,
-    topMargin=0.7 * inch, bottomMargin=0.7 * inch,
-    title="Off a Bean HQ — Partner Guide",
+    leftMargin=0.75 * inch, rightMargin=0.75 * inch,
+    topMargin=0.65 * inch, bottomMargin=0.65 * inch,
+    title="Off a Bean HQ — Partner SOP",
     author="Off a Bean",
 )
 doc.build(story)
