@@ -9,7 +9,8 @@ import { latestAdvice } from "@/lib/advisor";
 import { BOARD_ZONES, type BoardZone } from "@/lib/design";
 import { AdvisorNote } from "../AdvisorNote";
 import { FindMoreButton, RebuildTasteButton, RegenerateBoardButton } from "./Buttons";
-import { ApprovedCard, IdeaCard, IdeaImage } from "./IdeaCard";
+import { CandidateBrowser } from "./CandidateBrowser";
+import { ApprovedCard, IdeaImage } from "./IdeaCard";
 import { MoodUploadForm, NewIdeaForm } from "./MoodUploadForm";
 
 const ZONE_TITLES = new Map<string, string>(
@@ -85,18 +86,7 @@ export default async function DesignPage() {
           <h2 className="font-display text-lg">To review</h2>
           <FindMoreButton />
         </div>
-        {candidates.length === 0 ? (
-          <p className="mt-3 rounded-card border border-ink/10 bg-paper p-4 text-sm font-medium text-ink-soft">
-            Nothing waiting. Hit “Find more ideas” — or new candidates arrive
-            with the Monday text.
-          </p>
-        ) : (
-          <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {candidates.map((idea) => (
-              <IdeaCard key={idea.id} idea={idea} />
-            ))}
-          </div>
-        )}
+        <CandidateBrowser candidates={candidates} />
         <MoodUploadForm />
         <NewIdeaForm />
       </section>

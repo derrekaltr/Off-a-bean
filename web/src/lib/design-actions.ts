@@ -12,6 +12,7 @@ import {
   researchDesignIdeas,
   votesSinceProfile,
 } from "@/lib/design";
+import { generateIdeaImage, visualizeMissing } from "@/lib/design-images";
 import type { FormState } from "@/lib/hq-actions";
 
 const CATEGORIES = ["lighting", "decor", "furniture", "material", "palette"];
@@ -128,6 +129,40 @@ export async function regenerateBoard(): Promise<FormState> {
   }
   revalidatePath("/design");
   return {};
+}
+
+/** Per-card "Visualize" button: AI-render this idea in the shop. */
+export async function visualizeIdea(id: string): Promise<FormState> {
+  await requirePartner();
+  const rows = await db
+    .select({
+      id: designIdeas.id,
+      title: designIdeas.title,
+      category: designIdeas.category,
+      description: designIdeas.description,
+    })
+    .from(designIdeas)
+    .where(eq(designIdeas.id, id));
+  if (!rows[0]) return { error: "Idea not found." };
+  try {
+    await generateIdeaImage(rows[0]);
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Image generation failed." };
+  }
+  revalidatePath("/design");
+  return {};
+}
+
+/** Bulk button: AI-render every idea that has no image yet. */
+export async function visualizeAllMissing(): Promise<FormState & { done?: number }> {
+  await requirePartner();
+  try {
+    const done = await visualizeMissing(10);
+    revalidatePath("/design");
+    return { done };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Image generation failed." };
+  }
 }
 
 export async function rebuildTasteNow(): Promise<FormState> {

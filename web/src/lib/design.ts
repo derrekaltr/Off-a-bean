@@ -328,6 +328,7 @@ export async function researchDesignIdeas(): Promise<string[]> {
   if (!process.env.ANTHROPIC_API_KEY) {
     throw new Error("Design scouting needs ANTHROPIC_API_KEY in the environment.");
   }
+  const deadline = Date.now() + 240_000; // stay inside the 300s route cap
   await rebuildTasteIfStale().catch(() => {}); // scout with fresh taste, best-effort
 
   const existing = await db
@@ -387,6 +388,12 @@ export async function researchDesignIdeas(): Promise<string[]> {
     });
     added.push(idea.title);
   }
+
+  // Ideas whose source pages gave no usable photo get an AI visualization
+  // of the piece styled in the shop. Best-effort within the time budget.
+  const { visualizeMissing } = await import("@/lib/design-images");
+  await visualizeMissing(12, deadline).catch(() => {});
+
   return added;
 }
 

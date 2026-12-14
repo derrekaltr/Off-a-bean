@@ -177,6 +177,7 @@ export const designIdeas = pgTable("design_ideas", {
   description: text("description").default(""),
   whyItFits: text("why_it_fits").default(""), // rationale vs the shop brief + taste (md)
   imageUrl: text("image_url").default(""), // best-effort og:image or Blob URL; "" = placeholder
+  imageIsAi: boolean("image_is_ai").notNull().default(false), // true = generated visualization, not the real product
   sourceUrl: text("source_url").default(""), // product/project page ("" ok for uploads)
   tags: text("tags").default(""), // comma-separated
   status: text("status").notNull().default("candidate"), // candidate | approved | rejected
