@@ -167,10 +167,45 @@ export const beans = pgTable("beans", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+/** Interior design inspiration: AI-scouted candidates, partner mood uploads
+ *  and manual adds. Approve/reject votes (plus feedback) on these rows are
+ *  the raw data the design taste profile is rebuilt from. */
+export const designIdeas = pgTable("design_ideas", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  title: text("title").notNull(),
+  category: text("category").notNull().default("decor"), // lighting | decor | furniture | material | palette
+  description: text("description").default(""),
+  whyItFits: text("why_it_fits").default(""), // rationale vs the shop brief + taste (md)
+  imageUrl: text("image_url").default(""), // best-effort og:image or Blob URL; "" = placeholder
+  sourceUrl: text("source_url").default(""), // product/project page ("" ok for uploads)
+  tags: text("tags").default(""), // comma-separated
+  status: text("status").notNull().default("candidate"), // candidate | approved | rejected
+  feedback: text("feedback").default(""), // partner's free-text taste signal
+  votedBy: text("voted_by").default(""),
+  votedAt: timestamp("voted_at"),
+  zone: text("zone").default(""), // entry|counter|seating|walls|lighting|palette|materials (set by board gen)
+  source: text("source").notNull().default("ai"), // ai | upload | manual
+  research: jsonb("research"), // { sources: [{url,title}], foundAt, model } — null for non-AI
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+/** Versioned interior concept board: one row per regeneration, latest wins. */
+export const designBoards = pgTable("design_boards", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  version: integer("version").notNull().default(1),
+  summary: text("summary").default(""), // one-paragraph concept statement
+  body: text("body").notNull(), // full markdown doc assembled from zones
+  zones: jsonb("zones"), // [{ key, title, md, ideaIds: string[] }]
+  generatedBy: text("generated_by").default(""), // partner name ("" = cron)
+  model: text("model").default(""),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 /** Cached advisor notes per module. */
 export const advisorNotes = pgTable("advisor_notes", {
   id: uuid("id").defaultRandom().primaryKey(),
-  scope: text("scope").notNull(), // pulse | roadmap | budget | vendors | decisions | content | beans | weekly
+  scope: text("scope").notNull(), // pulse | roadmap | budget | vendors | decisions | content | beans | weekly | design | design-taste
   body: text("body").notNull(), // markdown
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -182,4 +217,6 @@ export type Decision = typeof decisions.$inferSelect;
 export type ListingRow = typeof listings.$inferSelect;
 export type Recording = typeof recordings.$inferSelect;
 export type Bean = typeof beans.$inferSelect;
+export type DesignIdea = typeof designIdeas.$inferSelect;
+export type DesignBoard = typeof designBoards.$inferSelect;
 export type AdvisorNote = typeof advisorNotes.$inferSelect;

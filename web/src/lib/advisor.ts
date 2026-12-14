@@ -8,6 +8,8 @@ import {
   budgetItems,
   contentItems,
   decisions,
+  designBoards,
+  designIdeas,
   listings,
   tasks,
   vendors,
@@ -28,7 +30,7 @@ and 1-3 concrete actions. Never pad. This is informal guidance, not legal,
 tax or investment advice - no need to say so, they know.`;
 
 async function snapshot(scope: string): Promise<string> {
-  const [t, b, v, d, l, c, bn] = await Promise.all([
+  const [t, b, v, d, l, c, bn, di, boards] = await Promise.all([
     db.select().from(tasks),
     db.select().from(budgetItems),
     db.select().from(vendors),
@@ -36,6 +38,8 @@ async function snapshot(scope: string): Promise<string> {
     db.select().from(listings).where(eq(listings.active, true)),
     db.select().from(contentItems),
     db.select().from(beans),
+    db.select().from(designIdeas).orderBy(desc(designIdeas.votedAt)),
+    db.select().from(designBoards).orderBy(desc(designBoards.version)).limit(1),
   ]);
 
   const taskSummary = `TASKS (${t.length}): ` +
@@ -87,10 +91,24 @@ async function snapshot(scope: string): Promise<string> {
     bn.filter((x) => x.status === "queued").slice(0, 8)
       .map((x) => `- queued: ${beanLine(x)}`).join("\n");
 
+  const designLine = (x: (typeof di)[number]) =>
+    `- ${x.status}: [${x.category}] ${x.title}${x.feedback ? ` ("${x.feedback}")` : ""}`;
+  const board = boards[0];
+  const designSummary =
+    `INTERIOR DESIGN PROGRAM (${di.length} ideas: ` +
+    ["candidate", "approved", "rejected"]
+      .map((s) => `${s}=${di.filter((x) => x.status === s).length}`)
+      .join(", ") +
+    `; concept board ${board ? `v${board.version} (${board.createdAt.toISOString().slice(0, 10)}): ${board.summary}` : "not drafted yet"})\n` +
+    di.filter((x) => x.status === "approved").slice(0, 5).map(designLine).join("\n") +
+    "\n" +
+    di.filter((x) => x.status === "rejected").slice(0, 3).map(designLine).join("\n");
+
   const { knowledgeContext } = await import("@/lib/brain");
   const knowledge = await knowledgeContext();
   const all = [taskSummary, budgetSummary, vendorSummary, decisionSummary,
-               contentSummary, beanSummary, listingSummary + knowledge];
+               contentSummary, beanSummary, designSummary,
+               listingSummary + knowledge];
   const focus: Record<string, string> = {
     pulse: "Give the partners a state-of-the-business pulse: where the buildout really stands, the one thing most at risk of slipping, and whether spending is on track.",
     roadmap: "Review the roadmap: what's mis-sequenced, what's missing for a Miami coffee shop opening, what should be in flight right now.",
@@ -98,6 +116,7 @@ async function snapshot(scope: string): Promise<string> {
     vendors: "Review the vendor pipeline: gaps (what they haven't started sourcing), quote reasonableness, negotiation angles.",
     decisions: "Review recent decisions and flag second-order consequences or anything that should be revisited.",
     beans: "Review the weekly bean program: is the featured bean priced right for Wynwood (cup price vs wholesale cost, bag margin), which candidate or queued bean deserves next week and why, and what the rotation is missing (origins, processes, price points). Flag any candidate that looks like hype over substance.",
+    design: "Review the interior design program: is the taste profile converging or contradictory, which approved pieces clash with each other or threaten the buildout budget (cross-check the budget's buildout lines), what the concept board is missing per zone — especially the lighting plan — and whether the Japan influence is staying subtle or tipping into theme-park. Suggest what the next idea batch should test.",
     content: "Review Mikaela's content calendar against where the buildout actually stands: which planned pieces are now shootable (or stale), what real moments coming up this week deserve coverage, pacing vs the 12-week arc, and bilingual/Miami angles being missed. Mikaela has 1.3M IG followers + TikTok; the storyline is 'building my first coffee shop in Miami'.",
   };
   return `${all.join("\n\n")}\n\n---\n${focus[scope] ?? focus.pulse}`;
