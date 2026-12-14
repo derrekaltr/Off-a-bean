@@ -9,12 +9,16 @@ const MODEL = process.env.ADVISOR_MODEL ?? "claude-opus-5-5";
 
 const SHOP_BRIEF = `"Off a Bean" is a specialty coffee shop opening in Miami's
 Wynwood/Edgewater (~1,500-3,000 sqft, counter + seating). Interior direction:
-subtle hints of Japan — not a theme park. Think kissaten warmth, shou sugi ban,
-noren, wabi-sabi restraint. A few EXTREMELY unique, noticeable statement
+TOKYO CITY energy, not traditional or rural Japan. Think jazz kissa and
+Shōwa-era Tokyo coffee counters, listening-bar intimacy, dense layered
+back-bar shelving, dark wood with chrome and glass, a disciplined hit of
+neon or backlit signage, yokocho-alley glow, modern Tokyo café minimalism. Skip
+countryside-craft clichés (noren, irori, thatch, tea-house tropes) unless the
+piece reads unmistakably urban. A few EXTREMELY unique, noticeable statement
 decorations that people photograph and remember the shop by. Lighting carries
-the vibe: warm, layered, ~2700K, pendants and lamps and glow — never a grid of
-downlights. Budget-conscious buildout; Miami humidity and foot traffic are
-real constraints.`;
+the vibe: warm, layered, ~2700K base with a controlled neon or cool accent —
+never a grid of downlights. Budget-conscious buildout; Miami humidity and
+foot traffic are real constraints.`;
 
 export const BOARD_ZONES = [
   { key: "entry", title: "Entry & Facade" },

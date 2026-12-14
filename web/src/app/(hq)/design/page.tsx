@@ -41,8 +41,9 @@ export default async function DesignPage() {
   return (
     <main>
       <p className="mt-6 text-sm font-medium text-ink-soft">
-        The shop&rsquo;s interior: hints of Japan, statement pieces people
-        photograph, lighting that carries the vibe. Vote on ideas below —
+        The shop&rsquo;s interior: Tokyo city vibes — kissa warmth, neon
+        accents, statement pieces people photograph, lighting that carries
+        the vibe. Vote on ideas below —
         every 👍/👎 (and especially every <i>why</i>) teaches the taste
         profile, which steers the next batch and the concept board.
       </p>

@@ -34,11 +34,11 @@ function renderPrompt(idea: IdeaForRender): string {
   return (
     `Photorealistic interior photograph of a specialty coffee shop detail: ` +
     `${idea.title}. ${idea.description || ""} ` +
-    `Show this ${idea.category} installed and styled in a warm, modern ` +
-    `coffee shop with subtle Japanese influence — wabi-sabi restraint, warm ` +
-    `wood, cream plaster walls, soft layered ~2700K lighting. The ` +
-    `${idea.category} is the clear focal point, seen the way a customer ` +
-    `would see it. No people, no text, no logos, no watermark.`
+    `Show this ${idea.category} installed and styled in a Tokyo-city style ` +
+    `coffee shop — jazz-kissa warmth, dark wood with chrome and glass, dense ` +
+    `layered shelving, soft ~2700K lighting with a subtle neon accent glow. ` +
+    `The ${idea.category} is the clear focal point, seen the way a customer ` +
+    `would see it. No people, no readable text, no logos, no watermark.`
   );
 }
 
