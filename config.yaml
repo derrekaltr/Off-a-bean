@@ -36,9 +36,12 @@ notify:
   # Max individual texts per run before collapsing into one summary message.
   batch_threshold: 3
   # URL used as the dashboard link in texts (must be reachable from phones).
-  # Served by scripts/install-dashboard-server.sh; change the hostname if the
-  # scanner moves to another Mac (e.g. derreks-mac-studio).
-  dashboard_url: "http://locklys-mac-mini.tail0fbf25.ts.net:8737"
+  dashboard_url: "https://derrekaltr.github.io/Off-a-bean/"
+
+publish:
+  # Push the dashboard to GitHub Pages after every scan. NOTE: the page is
+  # public — anyone with the URL can see the listings and advisor notes.
+  enabled: true
 
 advisor:
   enabled: true

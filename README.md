@@ -27,19 +27,24 @@ dashboard.
 - **Alerts**: iMessage via Messages.app — to a named group chat and/or a
   direct number. ≤3 new listings → one text each; more → a single digest.
 - **Dashboard**: static HTML regenerated every run, mobile-first (single
-  column, sticky filter chips for Wynwood / Edgewater / New 48h). Served on
-  port 8737 so it opens on your phone over Tailscale:
-  **http://locklys-mac-mini.tail0fbf25.ts.net:8737** — that's the link the
-  texts use (`notify.dashboard_url` in `config.yaml`; update the hostname if
-  the scanner moves Macs). Partners who aren't on the tailnet can't open the
-  dashboard, but their texts carry the full listing details and source link.
+  column, sticky filter chips for Wynwood / Edgewater / New 48h). Published
+  to GitHub Pages after each scan so everyone — partners included — can open
+  it from their phone: **https://derrekaltr.github.io/Off-a-bean/**
+  (`publish.enabled` in `config.yaml`; the page carries `noindex` but is
+  public to anyone with the URL). A private Tailscale-only copy is also
+  served from the scanning Mac (`scripts/install-dashboard-server.sh`,
+  https://locklys-mac-mini.tail0fbf25.ts.net) and updates instantly.
+
+**Personal values live in `config.local.yaml` (gitignored)** — the repo is
+public, so put `notify.group_chat_name` / `notify.direct_number` there, not
+in `config.yaml`. Same keys, it deep-merges over the main config.
 
 ## Setup (one time, per Mac)
 
 ```bash
 scripts/setup.sh                      # venv, deps, Chromium, baseline run
 scripts/install-launchd.sh            # schedule 9:00 AM + 5:00 PM daily
-scripts/install-dashboard-server.sh   # serve dashboard/ on :8737 for phones
+scripts/install-dashboard-server.sh   # optional: private Tailscale copy on :8737
 ```
 
 Then:
@@ -47,7 +52,7 @@ Then:
 1. **Group chat**: in Messages on the Mac that runs the scanner, create the
    group with your partners, send one message, name the group (e.g.
    *Off a Bean — Site Hunt*), and put the exact name under
-   `notify.group_chat_name` in `config.yaml`. Optionally set
+   `notify.group_chat_name` in `config.local.yaml`. Optionally set
    `notify.direct_number` (`+1305...`). The first `osascript` send will
    trigger a macOS automation permission prompt — click Allow.
 2. **Advisor**: put `ANTHROPIC_API_KEY=sk-ant-...` in `.env` for

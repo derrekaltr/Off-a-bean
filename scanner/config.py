@@ -27,11 +27,27 @@ def _load_dotenv():
         os.environ.setdefault(key.strip(), val.strip().strip("'\""))
 
 
+def _deep_merge(base: dict, override: dict) -> dict:
+    out = dict(base)
+    for k, v in override.items():
+        if isinstance(v, dict) and isinstance(out.get(k), dict):
+            out[k] = _deep_merge(out[k], v)
+        else:
+            out[k] = v
+    return out
+
+
 def load_config(path: str | Path | None = None) -> dict:
     _load_dotenv()
     cfg_path = Path(path) if path else ROOT / "config.yaml"
     with open(cfg_path) as f:
         cfg = yaml.safe_load(f)
+    # config.local.yaml (gitignored) overrides config.yaml — put personal
+    # values there (phone number, group chat name): the repo is public.
+    local = ROOT / "config.local.yaml"
+    if local.exists():
+        with open(local) as f:
+            cfg = _deep_merge(cfg, yaml.safe_load(f) or {})
     cfg["_root"] = str(ROOT)
     return cfg
 

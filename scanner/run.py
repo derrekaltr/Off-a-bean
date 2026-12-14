@@ -8,6 +8,7 @@ from __future__ import annotations
 import sys
 import time
 import traceback
+from pathlib import Path
 
 from . import dashboard
 from .advice import Advisor
@@ -99,9 +100,19 @@ def main(argv: list[str] | None = None) -> int:
             lines.append(f"Dashboard: {dash_link}")
             errors += imessage.send_all(config, "\n".join(lines))
 
-    # 6. Render dashboard.
+    # 6. Render dashboard (+ publish to GitHub Pages when enabled).
     out = dashboard.render(store, resolve_path(config, "dashboard"))
     print(f"dashboard -> {out}")
+    if (config.get("publish") or {}).get("enabled"):
+        import subprocess
+        pub = subprocess.run(
+            ["bash", str(Path(config["_root"]) / "scripts" / "publish_dashboard.sh")],
+            capture_output=True, text=True, timeout=120,
+        )
+        if pub.returncode != 0:
+            errors.append(f"publish: {(pub.stderr or pub.stdout).strip()[:200]}")
+        else:
+            print("published to GitHub Pages")
 
     store.record_run(started, len(fetched), len(matched), len(new_listings),
                      "; ".join(errors))

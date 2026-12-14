@@ -13,6 +13,7 @@ TEMPLATE = Template("""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>Off a Bean — Site Hunt</title>
 <style>
   :root { --bg:#faf6f0; --card:#fff; --ink:#2b2118; --accent:#8b5a2b; --new:#1a7f37; }
