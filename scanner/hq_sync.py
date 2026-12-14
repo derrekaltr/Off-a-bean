@@ -25,6 +25,7 @@ def push(store, config: dict) -> str:
             "title": lst.title,
             "address": lst.address,
             "neighborhood": lst.neighborhood,
+            "street": lst.street,
             "sqft_min": lst.sqft_min,
             "sqft_max": lst.sqft_max,
             "rate_psf_yr": lst.rate_psf_yr,

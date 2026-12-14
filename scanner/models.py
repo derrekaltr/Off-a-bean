@@ -26,6 +26,7 @@ class Listing:
     photo_url: str = ""
     description: str = ""
     neighborhood: str = ""          # filled by filters: "wynwood" / "edgewater"
+    street: str = ""                # street segment key (config: streets)
     raw: dict = field(default_factory=dict)
 
     @property

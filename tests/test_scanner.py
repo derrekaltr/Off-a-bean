@@ -68,6 +68,23 @@ def test_keyword_and_zip_match():
     assert match_neighborhood(zp, CONFIG["neighborhoods"]) == "edgewater"
 
 
+def test_street_assignment():
+    from scanner.filters import match_street
+    streets = {
+        "nw2nd": {"patterns": ["nw 2nd ave"],
+                  "bbox": {"south": 25.7950, "north": 25.8065,
+                           "west": -80.2010, "east": -80.1980}},
+        "biscayne": {"patterns": ["biscayne blvd"]},
+    }
+    by_pattern = _mk(address="2300 NW 2nd Ave, Miami, FL 33127")
+    by_bbox = _mk(address="251 NW 24th St", lat=25.799, lng=-80.1995)
+    neither = _mk(address="100 SW 8th St", lat=25.766, lng=-80.21)
+    assert match_street(by_pattern, streets) == "nw2nd"
+    assert match_street(by_bbox, streets) == "nw2nd"
+    assert match_street(neither, streets) is None
+    assert match_street(_mk(address="2125 Biscayne Blvd"), streets) == "biscayne"
+
+
 def test_size_overlap():
     assert match_size(_mk(sqft_min=1000, sqft_max=2000), CONFIG["criteria"])
     assert match_size(_mk(sqft_min=2900, sqft_max=8000), CONFIG["criteria"])

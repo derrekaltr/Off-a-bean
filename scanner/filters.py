@@ -36,6 +36,21 @@ def match_size(listing: Listing, criteria: dict) -> bool:
     return smin <= hi and smax >= lo
 
 
+def match_street(listing: Listing, streets: dict) -> str | None:
+    """Assign a listing to a street segment by address pattern, then bbox."""
+    addr = listing.address.lower()
+    for key, cfg in streets.items():
+        if any(p in addr for p in cfg.get("patterns", [])):
+            return key
+    for key, cfg in streets.items():
+        bbox = cfg.get("bbox")
+        if bbox and listing.lat is not None and listing.lng is not None:
+            if (bbox["south"] <= listing.lat <= bbox["north"]
+                    and bbox["west"] <= listing.lng <= bbox["east"]):
+                return key
+    return None
+
+
 def apply_filters(listings: list[Listing], config: dict) -> list[Listing]:
     out = []
     for lst in listings:
@@ -45,5 +60,6 @@ def apply_filters(listings: list[Listing], config: dict) -> list[Listing]:
         if not match_size(lst, config["criteria"]):
             continue
         lst.neighborhood = hood
+        lst.street = match_street(lst, config.get("streets") or {}) or ""
         out.append(lst)
     return out

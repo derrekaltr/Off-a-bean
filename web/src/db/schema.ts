@@ -63,6 +63,7 @@ export const listings = pgTable("listings", {
   title: text("title").default(""),
   address: text("address").default(""),
   neighborhood: text("neighborhood").default(""),
+  street: text("street").default(""), // street segment key (streets table)
   sqftMin: doublePrecision("sqft_min"),
   sqftMax: doublePrecision("sqft_max"),
   ratePsfYr: doublePrecision("rate_psf_yr"),
@@ -89,6 +90,17 @@ export const recordings = pgTable("recordings", {
   digest: text("digest").default(""), // markdown: gist / decisions / action items
   error: text("error").default(""),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+/** Street foot-traffic reports, pushed by the Mac's streetpulse worker. */
+export const streets = pgTable("streets", {
+  key: text("key").primaryKey(),
+  label: text("label").notNull(),
+  brief: text("brief").default(""), // advisor's qualitative street brief (md)
+  // { week: 7x24 busyness 0-100, venues, morning_score, evening_score,
+  //   weekend_ratio } — null until BestTime data flows
+  profile: jsonb("profile"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 

@@ -49,6 +49,58 @@ hq:
   enabled: true
   url: "https://off-a-bean-hq.vercel.app"
 
+# Street segments for foot-traffic reports. Listings are assigned to a street
+# by address match + bbox. Anchor venues feed the BestTime busyness pull
+# (needs BESTTIME_API_KEY in .env; qualitative briefs work without it).
+streets:
+  nw2nd:
+    label: "NW 2nd Ave — Wynwood core"
+    patterns: ["nw 2nd ave", "nw 2nd av", "northwest 2nd ave"]
+    bbox: { south: 25.7950, north: 25.8065, west: -80.2010, east: -80.1980 }
+    anchors:
+      - "Panther Coffee Wynwood, 2390 NW 2nd Ave, Miami"
+      - "Coyo Taco, 2300 NW 2nd Ave, Miami"
+      - "Wynwood Walls, 2516 NW 2nd Ave, Miami"
+      - "Dasher & Crank, 2211 NW 2nd Ave, Miami"
+      - "KUSH Wynwood, 2003 N Miami Ave, Miami"
+      - "The Salty Donut, 50 NW 23rd St, Miami"
+      - "Gramps, 176 NW 24th St, Miami"
+      - "Joey's Italian Cafe, 2506 NW 2nd Ave, Miami"
+  nw5th:
+    label: "NW 5th Ave — Wynwood west"
+    patterns: ["nw 5th ave", "nw 5th av", "northwest 5th ave"]
+    bbox: { south: 25.7950, north: 25.8065, west: -80.2075, east: -80.2030 }
+    anchors:
+      - "Zak the Baker, 295 NW 26th St, Miami"
+      - "1-800-Lucky, 143 NW 23rd St, Miami"
+      - "Jolene Sound Room, 2201 NW 5th Ave, Miami"
+      - "Doya, 347 NW 24th St, Miami"
+  nmiami:
+    label: "N Miami Ave — Wynwood/Midtown edge"
+    patterns: ["n miami ave", "north miami ave"]
+    bbox: { south: 25.7950, north: 25.8120, west: -80.1960, east: -80.1930 }
+    anchors:
+      - "Salvaje Miami, 3252 NE 1st Ave, Miami"
+      - "Momosan Wynwood, 414 NW 26th St, Miami"
+      - "The Taco Stand Wynwood, 313 NW 25th St, Miami"
+  biscayne:
+    label: "Biscayne Blvd — Edgewater"
+    patterns: ["biscayne blvd", "biscayne boulevard"]
+    bbox: { south: 25.7905, north: 25.8125, west: -80.1900, east: -80.1835 }
+    anchors:
+      - "Casadonna, 461 NE 31st St, Miami"
+      - "Klaw Miami, 1737 N Bayshore Dr, Miami"
+      - "Publix Edgewater, 1776 Biscayne Blvd, Miami"
+      - "Chug's Edgewater, 3444 Biscayne Blvd, Miami"
+  edgewater_side:
+    label: "Edgewater side streets (NE 17th–36th)"
+    patterns: ["ne 1st ave", "ne 2nd ave", "ne 17th", "ne 18th", "ne 2",
+               "ne 3", "n bayshore"]
+    bbox: { south: 25.7905, north: 25.8125, west: -80.1935, east: -80.1790 }
+    anchors:
+      - "Sans Pareil Coffee, 434 NE 25th St, Miami"
+      - "Edgewater Park, 413 NE 19th St, Miami"
+
 advisor:
   enabled: true
   model: claude-opus-5-5
