@@ -1,0 +1,45 @@
+# Off a Bean — coffee shop site scanner configuration
+
+criteria:
+  sqft_min: 1500
+  sqft_max: 3000
+  # Listings whose published size RANGE overlaps [sqft_min, sqft_max] match.
+  # Listings with no published size are kept (shown as "size unlisted").
+  keep_unsized: true
+
+neighborhoods:
+  wynwood:
+    label: Wynwood
+    zips: ["33127"]
+    keywords: ["wynwood"]
+    # lat/lng bounding box: N 20th St to N 29th St, NW 7th Ave to the FEC tracks
+    bbox: { south: 25.7940, north: 25.8065, west: -80.2075, east: -80.1920 }
+  edgewater:
+    label: Edgewater
+    zips: ["33137", "33132"]
+    keywords: ["edgewater"]
+    # NE 17th St to NE 37th St, N Miami Ave / FEC tracks east to Biscayne Bay
+    bbox: { south: 25.7905, north: 25.8120, west: -80.1935, east: -80.1790 }
+
+sources:
+  crexi: true
+  commercialcafe: true
+
+notify:
+  enabled: true
+  # Name of the iMessage group chat with your partners (create it in Messages
+  # on the Mac that runs the scanner, send one message, and put the exact
+  # name here).
+  group_chat_name: ""
+  # Optional: also text this number directly (E.164, e.g. "+13055551234").
+  direct_number: ""
+  # Max individual texts per run before collapsing into one summary message.
+  batch_threshold: 3
+
+advisor:
+  enabled: true
+  model: claude-opus-5-5
+
+paths:
+  db: data/listings.db
+  dashboard: dashboard/index.html
