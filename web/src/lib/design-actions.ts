@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
@@ -108,16 +109,19 @@ export async function deleteDesignIdea(id: string) {
   revalidatePath("/design");
 }
 
-/** "Find more ideas" button: run the scouting agent on demand. */
-export async function findMoreIdeas(): Promise<FormState & { added?: string[] }> {
+/** "Find more ideas" button: run the scouting agent on demand.
+ *  Fire-and-forget via after() so partners can leave the page (same
+ *  pattern as bean researchNow); /design re-reads the DB per visit. */
+export async function findMoreIdeas(): Promise<FormState & { started?: boolean }> {
   await requirePartner();
-  try {
-    const added = await researchDesignIdeas();
-    revalidatePath("/design");
-    return { added };
-  } catch (e) {
-    return { error: e instanceof Error ? e.message : "Scouting failed." };
-  }
+  after(async () => {
+    try {
+      await researchDesignIdeas();
+    } catch (e) {
+      console.error("design scouting (background) failed:", e);
+    }
+  });
+  return { started: true };
 }
 
 export async function regenerateBoard(): Promise<FormState> {
@@ -153,16 +157,18 @@ export async function visualizeIdea(id: string): Promise<FormState> {
   return {};
 }
 
-/** Bulk button: AI-render every idea that has no image yet. */
-export async function visualizeAllMissing(): Promise<FormState & { done?: number }> {
+/** Bulk button: AI-render every idea that has no image yet.
+ *  Backgrounded like findMoreIdeas — renders land as each one finishes. */
+export async function visualizeAllMissing(): Promise<FormState & { started?: boolean }> {
   await requirePartner();
-  try {
-    const done = await visualizeMissing(10);
-    revalidatePath("/design");
-    return { done };
-  } catch (e) {
-    return { error: e instanceof Error ? e.message : "Image generation failed." };
-  }
+  after(async () => {
+    try {
+      await visualizeMissing(10);
+    } catch (e) {
+      console.error("design visualize (background) failed:", e);
+    }
+  });
+  return { started: true };
 }
 
 export async function rebuildTasteNow(): Promise<FormState> {

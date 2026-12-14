@@ -69,7 +69,8 @@ export function CandidateBrowser({ candidates }: { candidates: DesignIdea[] }) {
                 setNotice(null);
                 const res = await visualizeAllMissing();
                 setNotice(
-                  res.error ?? `Painted ${res.done ?? 0} visualization${res.done === 1 ? "" : "s"}.`,
+                  res.error ??
+                    "Painting in the background — renders appear as they finish (refresh in a few minutes).",
                 );
               })
             }
@@ -77,7 +78,7 @@ export function CandidateBrowser({ candidates }: { candidates: DesignIdea[] }) {
             className="ml-auto rounded-full border border-brand/40 bg-crema px-3.5 py-1.5 text-xs font-bold text-brand-dark disabled:opacity-60"
           >
             {pending
-              ? "Painting… (up to a few min)"
+              ? "Starting…"
               : `✨ Visualize ${missing} missing image${missing === 1 ? "" : "s"}`}
           </button>
         )}

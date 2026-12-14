@@ -20,16 +20,19 @@ export function FindMoreButton() {
             setMsg(null);
             const res = await findMoreIdeas();
             if (res.error) setError(res.error);
-            else setMsg(`Found ${res.added?.length ?? 0} new ideas.`);
+            else
+              setMsg(
+                "Scouting in the background — new ideas appear here in a few minutes.",
+              );
           })
         }
         disabled={pending}
         className="rounded-full bg-brand px-4 py-2 text-sm font-bold text-cream disabled:opacity-60"
       >
-        {pending ? "Scouting… (takes a minute)" : "🔭 Find more ideas"}
+        {pending ? "Starting…" : "🔭 Find more ideas"}
       </button>
       {error && <p className="max-w-xs text-right text-xs font-bold text-rust">{error}</p>}
-      {msg && <p className="text-xs font-bold text-mint">{msg}</p>}
+      {msg && <p className="max-w-xs text-right text-xs font-bold text-mint">{msg}</p>}
     </div>
   );
 }
