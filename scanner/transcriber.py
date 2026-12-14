@@ -146,6 +146,12 @@ def main() -> int:
         return 0
     _work_queue(url, token, "/api/calls/queue", "audioUrl", "transcript")
     _work_queue(url, token, "/api/brain/queue", "fileUrl", "text")
+    # LoopNet alert emails ride the same 10-minute cadence.
+    try:
+        from . import loopnet_mail
+        print(loopnet_mail.process())
+    except Exception as e:
+        print(f"loopnet mail: FAILED {e}", file=sys.stderr)
     return 0
 
 

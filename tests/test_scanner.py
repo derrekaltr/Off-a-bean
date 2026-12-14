@@ -128,6 +128,49 @@ def test_crexi_fixture_passes_filters():
     assert all(m.neighborhood in ("wynwood", "edgewater") for m in matched)
 
 
+# ---------- loopnet email parser ----------
+
+LOOPNET_EMAIL = """
+<html><body><table><tr><td>
+  <a href="https://www.loopnet.com/Listing/2347-NW-2nd-Ave-Miami-FL/35812345/">
+    <img src="x.jpg"></a>
+  <table><tr><td>
+    <a href="https://www.loopnet.com/Listing/2347-NW-2nd-Ave-Miami-FL/35812345/">2347 NW 2nd Ave</a>
+    <div>Miami, FL 33127</div>
+    <div>Retail &middot; 1,800 SF</div>
+    <div>$72.00 /SF/YR</div>
+  </td></tr></table>
+</td></tr><tr><td>
+  <table><tr><td>
+    <a href="https://www.loopnet.com/Listing/480-NE-29th-St-Miami-FL/35867890/">480 NE 29th St</a>
+    <div>Miami, FL 33137</div>
+    <div>Retail &middot; 1,500 - 2,900 SF</div>
+    <div>$55.00 - $60.00 /SF/YR</div>
+  </td></tr></table>
+</td></tr></table></body></html>
+"""
+
+
+def test_loopnet_email_parser():
+    from scanner.loopnet_mail import parse_alert_html
+    listings = parse_alert_html(LOOPNET_EMAIL, "Wynwood Retail 1.5-3K SF")
+    assert len(listings) == 2
+    by_id = {l.source_id: l for l in listings}
+    a = by_id["35812345"]
+    assert a.source == "loopnet"
+    assert "2347" in a.address and a.zip_code == "33127"
+    assert a.sqft_min == 1800.0
+    assert a.rate_psf_yr == 72.0
+    assert a.url.endswith("/35812345/")
+    b = by_id["35867890"]
+    assert (b.sqft_min, b.sqft_max) == (1500.0, 2900.0)
+    assert b.rate_psf_yr == 55.0
+    # both should pass the standard filters via address/zip
+    matched = apply_filters(listings, CONFIG)
+    assert len(matched) == 2
+    assert {m.neighborhood for m in matched} == {"wynwood", "edgewater"}
+
+
 # ---------- store / diff ----------
 
 def test_store_diff(tmp_path):
