@@ -53,10 +53,12 @@ export function BrainUploadForm() {
       onSubmit={onSubmit}
       className="mt-6 flex flex-col gap-2 rounded-card border border-ink/10 bg-paper p-4"
     >
-      <div className="text-sm font-bold">🧠 Feed the Brain</div>
+      <div className="text-sm font-bold">
+        🧠 Feed the Brain — call recordings, docs, PDFs, sheets, anything
+      </div>
       <input
         ref={titleRef}
-        placeholder="Title — e.g. “Lease draft from 2300 NW 2nd Ave landlord”"
+        placeholder="Title — e.g. “Tue partner call” or “Lease draft from landlord”"
         className="w-full rounded-2xl border border-ink/15 bg-paper px-3 py-2.5 text-sm font-medium outline-none placeholder:text-ink-soft/60 focus:border-brand"
       />
       <input

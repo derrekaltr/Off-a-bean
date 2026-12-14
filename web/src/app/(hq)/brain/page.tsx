@@ -26,11 +26,20 @@ export default async function BrainPage() {
   return (
     <main>
       <p className="mt-6 text-sm font-medium text-ink-soft">
-        Dump anything the business should know — voice memos, PDFs, lease
-        drafts, spreadsheets, research — and say what it is. The Brain reads
-        it, summarizes what it means for us, proposes updates to the
-        roadmap/budget/vendors/decisions, and feeds every advisor take from
-        then on.
+        Dump anything the business should know and say what it is:
+      </p>
+      <ul className="mt-2 flex flex-col gap-1 text-sm font-medium text-ink-soft">
+        <li>📞 <b>Recordings of partner calls</b> — voice memos, Zoom audio.
+          Transcribed privately on our Mac (~10–20 min), digested into
+          decisions + action items you push to the Roadmap.</li>
+        <li>📄 PDFs &amp; docs — lease drafts, LOIs, GC bids, permits.</li>
+        <li>📊 Spreadsheets — quotes, budgets, projections.</li>
+        <li>🧾 Pasted text &amp; research — processed instantly.</li>
+      </ul>
+      <p className="mt-2 text-sm font-medium text-ink-soft">
+        Everything gets a &ldquo;what this means for us&rdquo; summary,
+        one-tap proposed updates across the panel, and permanently feeds the
+        advisor&rsquo;s context.
       </p>
       <BrainUploadForm />
       <PasteKnowledgeForm />

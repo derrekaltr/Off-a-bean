@@ -5,9 +5,11 @@ Two pieces:
 1. **HQ ops panel** (`web/`) — **https://off-a-bean-hq.vercel.app** —
    partner dashboard for the whole buildout: Pulse (stats + advisor's
    state-of-the-business take), Roadmap (35-task phased opening checklist),
-   Site Hunt (live listings from the scanner), Calls (drop call audio →
-   transcript → digest → push action items onto the roadmap), Budget
-   (planned vs. actual), Vendors (pipeline + quotes) and Decisions log.
+   Site Hunt (live listings from the scanner), Brain (drop anything —
+   call recordings, PDFs, docs, sheets — it digests and proposes updates
+   across the panel), Content (Mikaela's storyline calendar), Beans and
+   Budget (planned vs. actual + vendors & quotes); decisions log lives
+   on Pulse.
    Shared-passcode login (passcode is in the partner group chat; set via
    `PANEL_PASSCODE` on Vercel). Next.js 16 + Drizzle/Neon + Vercel Blob,
    deployed with `cd web && vercel deploy --prod`. The AI advisor and the
@@ -16,13 +18,14 @@ Two pieces:
    `config.yaml` + `HQ_SYNC_TOKEN` in `.env`, matching the panel's
    `SYNC_TOKEN`).
 
-   **Calls pipeline**: audio uploads go browser → Vercel Blob; the Mac's
+   **Brain pipeline** (calls included): uploads go browser → Vercel Blob; the Mac's
    `com.offabean.transcriber` launchd job (every 10 min,
-   `scripts/install-transcriber.sh`) polls `/api/calls/queue`, transcribes
-   locally with whisper.cpp (`whisper-cli` + ffmpeg via Homebrew, model at
+   `scripts/install-transcriber.sh`) polls `/api/brain/queue`, extracts
+   locally (whisper.cpp for audio, pdftotext/textutil/openpyxl for docs) (`whisper-cli` + ffmpeg via Homebrew, model at
    `~/.cache/whisper-models/ggml-small.bin`), and posts the transcript
-   back; the panel digests it with Claude into gist / decisions / action
-   items, each promotable to the Roadmap's "From calls" inbox.
+   back; the panel digests it with Claude into a summary + typed proposals,
+   each applicable with one tap (tasks land in the Roadmap's "From
+   calls" inbox).
 
 2. **Site scanner** (`scanner/`) — everything below.
 

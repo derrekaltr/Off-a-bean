@@ -7,13 +7,11 @@ const tabs = [
   { href: "/", label: "Pulse", exact: true },
   { href: "/roadmap", label: "Roadmap" },
   { href: "/sites", label: "Site Hunt" },
-  { href: "/calls", label: "Calls" },
   { href: "/brain", label: "Brain" },
   { href: "/content", label: "Content" },
   { href: "/beans", label: "Beans" },
+  { href: "/design", label: "Design" },
   { href: "/budget", label: "Budget" },
-  { href: "/vendors", label: "Vendors" },
-  { href: "/decisions", label: "Decisions" },
 ];
 
 export function HqTabs() {

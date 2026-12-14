@@ -144,7 +144,7 @@ def main() -> int:
     if not url or not token:
         print("transcriber: hq.url or HQ_SYNC_TOKEN missing; nothing to do")
         return 0
-    _work_queue(url, token, "/api/calls/queue", "audioUrl", "transcript")
+    # Calls merged into the Brain: audio drops ride the brain queue now.
     _work_queue(url, token, "/api/brain/queue", "fileUrl", "text")
     # LoopNet alert emails ride the same 10-minute cadence.
     try:

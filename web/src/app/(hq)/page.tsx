@@ -6,13 +6,14 @@ import { db } from "@/db";
 import { budgetItems, decisions, listings, tasks } from "@/db/schema";
 import { Badge, StatTile, moneyCompact } from "@/components/ui";
 import { AdvisorNote } from "./AdvisorNote";
+import { DeleteDecision, LogDecisionForm } from "./DecisionsSection";
 
 export default async function PulsePage() {
   const [allTasks, budget, activeListings, recentDecisions] = await Promise.all([
     db.select().from(tasks),
     db.select().from(budgetItems),
     db.select().from(listings).where(eq(listings.active, true)),
-    db.select().from(decisions).orderBy(desc(decisions.createdAt)).limit(3),
+    db.select().from(decisions).orderBy(desc(decisions.createdAt)).limit(5),
   ]);
 
   const done = allTasks.filter((t) => t.status === "done").length;
@@ -88,15 +89,14 @@ export default async function PulsePage() {
 
       <section className="mt-6">
         <div className="flex items-baseline justify-between">
-          <h2 className="font-display text-lg">Latest decisions</h2>
-          <Link href="/decisions" className="text-sm font-bold text-brand">
-            All →
-          </Link>
+          <h2 className="font-display text-lg">Decisions</h2>
+          <LogDecisionForm />
         </div>
         <div className="mt-2 flex flex-col gap-2">
           {recentDecisions.length === 0 && (
             <p className="rounded-card border border-ink/10 bg-paper p-4 text-sm font-medium text-ink-soft">
-              No decisions logged yet.
+              No decisions logged yet — put the calls you make on the record
+              so nobody relitigates them later.
             </p>
           )}
           {recentDecisions.map((d) => (
@@ -104,8 +104,14 @@ export default async function PulsePage() {
               key={d.id}
               className="rounded-card border border-ink/10 bg-paper px-4 py-3"
             >
-              <div className="text-sm font-bold">{d.title}</div>
+              <div className="flex items-start justify-between gap-3">
+                <div className="text-sm font-bold">{d.title}</div>
+                <DeleteDecision id={d.id} title={d.title} />
+              </div>
               <div className="text-sm text-ink-soft">{d.decision}</div>
+              <div className="mt-1 text-xs font-medium text-ink-soft">
+                {d.decidedBy}
+              </div>
             </div>
           ))}
         </div>

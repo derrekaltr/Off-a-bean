@@ -171,7 +171,7 @@ story.append(step(3,
 story.append(PageBreak())
 
 # ---------- SOP 5: calls ----------
-story.append(flow("SOP 5 — After every partner call: audio → to-dos"))
+story.append(flow("SOP 5 — After every partner call: drop the audio in the Brain"))
 story.append(step(1,
     "Record the call (iPhone Voice Memos, Zoom — anything). Same day, "
     "open <b>Calls</b>, give it a title, pick the file, tap "
@@ -181,11 +181,12 @@ story.append(step(1,
 story.append(step(2,
     "Wait ~10–20 min. It transcribes privately on our own machine, then "
     "the advisor writes a digest. The call turns green "
-    "(<b>digested</b>) in the list — tap it.", "09-calls-list.png"))
+    "(<b>digested</b>) in the list — tap it.", "08-brain-page.png"))
 story.append(step(3,
-    "Read the digest: <b>The gist · Decisions made · Action items · "
-    "Open questions</b>. The full transcript is underneath if you need "
-    "the exact words.", "10-call-digest.png"))
+    "Open the item: you get a <b>\u201cwhat this means for us\u201d</b> "
+    "summary and <b>proposed updates</b> (tasks, budget lines, vendors, "
+    "decisions). The full transcript sits underneath.",
+    "10-call-digest.png"))
 story.append(step(4,
     "Under <b>Push to roadmap</b>, tap <b>→ Roadmap</b> on every action "
     "item worth keeping. The button flips to <b>✓ Added</b>. Owners in "
@@ -201,8 +202,9 @@ story.append(PageBreak())
 # ---------- SOP 6: budget ----------
 story.append(flow("SOP 6 — The moment you spend or commit money"))
 story.append(step(1,
-    "Open <b>Budget</b>, find the line (or add one with the form at the "
-    "top: label, category, planned $).", None))
+    "Open <b>Budget</b>, find the line (or add one: label, category, "
+    "planned $). Vendors &amp; quotes live at the bottom of this same tab.",
+    None))
 story.append(step(2,
     "Type what it actually cost in <b>actual $</b> and flip the "
     "dropdown: <b>estimate → committed</b> (signed/ordered) <b>→ paid</b> "
@@ -211,16 +213,16 @@ story.append(step(2,
     "14-budget-row.png", wide=True))
 
 # ---------- SOP 7: vendors ----------
-story.append(flow("SOP 7 — Every vendor conversation gets logged"))
+story.append(flow("SOP 7 — Every vendor conversation gets logged (Budget tab)"))
 story.append(step(1,
     "Talked to a roaster, GC, espresso rep, POS vendor? Open "
-    "<b>Vendors</b>, add them (name, type, quote if you got one), and "
+    "<b>Budget → Vendors &amp; quotes</b>, add them (name, type, quote if you got one), and "
     "keep their stage current with the dropdown: <b>researching → "
     "contacted → quoted → selected / passed</b>.",
     "15-vendor-row.png", wide=True))
 
 # ---------- SOP 8: decisions ----------
-story.append(flow("SOP 8 — Lock in decisions so nobody relitigates them"))
+story.append(flow("SOP 8 — Lock in decisions on Pulse"))
 story.append(step(1,
     "Whenever we make a real call (concept, budget cap, neighborhood, "
     "vendor pick), log it in <b>Decisions</b>: title, one line of what "

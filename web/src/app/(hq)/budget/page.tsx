@@ -2,10 +2,12 @@ export const maxDuration = 300; // Claude calls can run past the default timeout
 
 import { asc } from "drizzle-orm";
 import { db } from "@/db";
-import { budgetItems } from "@/db/schema";
+import { budgetItems, vendors } from "@/db/schema";
 import { StatTile, money, moneyCompact } from "@/components/ui";
 import { AdvisorNote } from "../AdvisorNote";
 import { BudgetRow } from "./BudgetRow";
+import { NewVendorForm } from "./NewVendorForm";
+import { VendorRow } from "./VendorRow";
 import { NewBudgetForm } from "./NewBudgetForm";
 
 export const CATEGORIES: { key: string; label: string }[] = [
@@ -18,7 +20,10 @@ export const CATEGORIES: { key: string; label: string }[] = [
 ];
 
 export default async function BudgetPage() {
-  const items = await db.select().from(budgetItems).orderBy(asc(budgetItems.createdAt));
+  const [items, allVendors] = await Promise.all([
+    db.select().from(budgetItems).orderBy(asc(budgetItems.createdAt)),
+    db.select().from(vendors).orderBy(asc(vendors.createdAt)),
+  ]);
   const planned = items.reduce((s, i) => s + i.planned, 0);
   const committed = items
     .filter((i) => i.status !== "estimate")
@@ -57,6 +62,30 @@ export default async function BudgetPage() {
           </section>
         );
       })}
+
+      <section className="mt-10">
+        <h2 className="font-display text-xl">Vendors &amp; quotes</h2>
+        <p className="mt-1 text-xs font-medium text-ink-soft">
+          Roasters, GCs, equipment, POS — who we&rsquo;re paying and where
+          each conversation stands.
+        </p>
+        <NewVendorForm types={VENDOR_TYPES} />
+        <div className="mt-3 flex flex-col gap-2">
+          {allVendors.length === 0 && (
+            <p className="rounded-card border border-ink/10 bg-paper p-4 text-sm font-medium text-ink-soft">
+              No vendors yet — start with a coffee roaster and a GC.
+            </p>
+          )}
+          {allVendors.map((v) => (
+            <VendorRow key={v.id} vendor={v} />
+          ))}
+        </div>
+      </section>
     </main>
   );
 }
+
+const VENDOR_TYPES = [
+  "roaster", "espresso", "contractor", "architect", "pos",
+  "furniture", "signage", "other",
+];
