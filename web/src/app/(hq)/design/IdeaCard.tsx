@@ -40,9 +40,11 @@ function AiChip() {
 export function IdeaImage({
   src,
   className,
+  onFail,
 }: {
   src: string;
   className: string;
+  onFail?: () => void;
 }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
@@ -59,7 +61,10 @@ export function IdeaImage({
       alt=""
       loading="lazy"
       referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
+      onError={() => {
+        setFailed(true);
+        onFail?.();
+      }}
       className={`bg-brand-soft object-cover ${className}`}
     />
   );
@@ -70,9 +75,16 @@ export function IdeaImage({
 function IdeaImageHeader({ idea }: { idea: DesignIdea }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  // A stored image can still 403 at render time (hotlink-blocked source);
+  // treat that the same as having no image so Visualize is offered.
+  const [imgFailed, setImgFailed] = useState(false);
   return (
     <div className="relative">
-      <IdeaImage src={idea.imageUrl ?? ""} className="h-48 w-full" />
+      <IdeaImage
+        src={idea.imageUrl ?? ""}
+        className="h-48 w-full"
+        onFail={() => setImgFailed(true)}
+      />
       <div className="absolute top-2 left-2">
         <CategoryPill category={idea.category} />
       </div>
@@ -81,7 +93,7 @@ function IdeaImageHeader({ idea }: { idea: DesignIdea }) {
           <AiChip />
         </div>
       )}
-      {!idea.imageUrl && (
+      {(!idea.imageUrl || imgFailed) && (
         <div className="absolute inset-x-0 bottom-2 flex flex-col items-center gap-1">
           <button
             onClick={() =>
