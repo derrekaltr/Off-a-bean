@@ -33,7 +33,7 @@ from .notify import imessage
 from .store import Store
 
 IMAP_HOST = "imap.gmail.com"
-FROM_FILTER = "loopnet.com"
+FROM_FILTER = "loopnet"  # matches the display name; real sender is secure.costargroup.com
 LISTING_URL = re.compile(r"https?://(?:www\.)?loopnet\.com/Listing/[^\s\"'<>]+", re.I)
 
 
@@ -137,12 +137,11 @@ def _fetch_unread_alerts(user: str, password: str) -> list[tuple[str, str]]:
 
 
 def process() -> str:
+    config = load_config()  # loads .env first — it defines the Gmail creds
     user = os.environ.get("GMAIL_USER", "")
     password = os.environ.get("GMAIL_APP_PASSWORD", "")
     if not user or not password:
         return "loopnet mail: GMAIL_USER / GMAIL_APP_PASSWORD not set, skipping"
-
-    config = load_config()
     alerts = _fetch_unread_alerts(user, password)
     if not alerts:
         return "loopnet mail: no new alerts"
