@@ -28,6 +28,12 @@ export default async function ContentPage() {
         Mikaela&rsquo;s 12-week storyline: <i>building my first coffee shop in
         Miami</i>. {all.length} pieces planned · {posted} posted. Work the
         statuses left to right: idea → scripted → shot → posted.
+        <span className="mt-1 block">
+          <b>Standing rule — shoot once, cut twice:</b> every reel/series
+          piece also goes out as a TikTok (4.1M &gt; 1.34M): polished cut +
+          short caption on IG, rawer cut + lowercase-casual caption on
+          TikTok. Items marked “tiktok” are TikTok-first natives.
+        </span>
       </p>
       <AdvisorNote scope="content" />
       <NewContentForm />
