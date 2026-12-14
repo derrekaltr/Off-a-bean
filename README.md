@@ -1,4 +1,22 @@
-# ☕ Off a Bean — Coffee Shop Site Finder
+# ☕ Off a Bean — HQ + Site Finder
+
+Two pieces:
+
+1. **HQ ops panel** (`web/`) — **https://off-a-bean-hq.vercel.app** —
+   partner dashboard for the whole buildout: Pulse (stats + advisor's
+   state-of-the-business take), Roadmap (35-task phased opening checklist),
+   Site Hunt (live listings from the scanner), Budget (planned vs. actual),
+   Vendors (pipeline + quotes) and Decisions log. Shared-passcode login
+   (passcode is in the partner group chat; set via `PANEL_PASSCODE` on
+   Vercel). Next.js 16 + Drizzle/Neon, deployed with
+   `cd web && vercel deploy --prod`. The AI advisor on every tab needs
+   `ANTHROPIC_API_KEY` set in Vercel env vars. The scanner below pushes
+   listings into it after every run (`hq:` in `config.yaml` +
+   `HQ_SYNC_TOKEN` in `.env`, matching the panel's `SYNC_TOKEN`).
+
+2. **Site scanner** (`scanner/`) — everything below.
+
+# Site Finder (scanner)
 
 Scans commercial real estate listings for **retail space for lease in Wynwood
 and Edgewater (Miami), ~1,500–3,000 sqft**, twice a day. New listings get an

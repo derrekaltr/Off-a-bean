@@ -43,6 +43,12 @@ publish:
   # public — anyone with the URL can see the listings and advisor notes.
   enabled: true
 
+hq:
+  # Push listings into the Off a Bean HQ web panel (web/) after every scan.
+  # Token goes in .env as HQ_SYNC_TOKEN (same value as the panel's SYNC_TOKEN).
+  enabled: true
+  url: "https://off-a-bean-hq.vercel.app"
+
 advisor:
   enabled: true
   model: claude-opus-5-5

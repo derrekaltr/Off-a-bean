@@ -114,6 +114,13 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print("published to GitHub Pages")
 
+    # 7. Sync listings into the HQ web panel.
+    try:
+        from . import hq_sync
+        print(hq_sync.push(store, config))
+    except Exception as e:
+        errors.append(f"hq sync: {e}")
+
     store.record_run(started, len(fetched), len(matched), len(new_listings),
                      "; ".join(errors))
     store.commit()

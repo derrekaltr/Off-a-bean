@@ -1,0 +1,108 @@
+import "server-only";
+import Anthropic from "@anthropic-ai/sdk";
+import { desc, eq } from "drizzle-orm";
+import { db } from "@/db";
+import {
+  advisorNotes,
+  budgetItems,
+  decisions,
+  listings,
+  tasks,
+  vendors,
+} from "@/db/schema";
+
+const MODEL = process.env.ADVISOR_MODEL ?? "claude-opus-5-5";
+
+const SYSTEM = `You are the trusted business advisor for "Off a Bean", a
+startup coffee shop being opened by a small partner group in Miami's Wynwood
+or Edgewater neighborhoods (mid-size, ~1,500-3,000 sqft, counter + seating).
+You know Miami CRE, Miami-Dade/Florida permitting (CU, BTR, DBPR food
+license, health inspection), coffee shop unit economics (COGS ~25-35%, labor
+~30%, occupancy ideally <15% of revenue), buildout realities and vendor
+negotiation. Partners read your notes on their phone between site visits:
+be direct, specific and short. Use markdown with a few bullets, bold the
+headline takeaway, call out risks bluntly, and always end with "**Next:**"
+and 1-3 concrete actions. Never pad. This is informal guidance, not legal,
+tax or investment advice - no need to say so, they know.`;
+
+async function snapshot(scope: string): Promise<string> {
+  const [t, b, v, d, l] = await Promise.all([
+    db.select().from(tasks),
+    db.select().from(budgetItems),
+    db.select().from(vendors),
+    db.select().from(decisions).orderBy(desc(decisions.createdAt)),
+    db.select().from(listings).where(eq(listings.active, true)),
+  ]);
+
+  const taskSummary = `TASKS (${t.length}): ` +
+    ["todo", "doing", "done", "blocked"]
+      .map((s) => `${s}=${t.filter((x) => x.status === s).length}`)
+      .join(", ") +
+    "\n" +
+    t.map((x) => `- [${x.status}] (${x.phase}) ${x.title}${x.owner ? ` — ${x.owner}` : ""}${x.due ? ` due ${x.due}` : ""}`).join("\n");
+
+  const plannedTotal = b.reduce((s, x) => s + x.planned, 0);
+  const actualTotal = b.reduce((s, x) => s + x.actual, 0);
+  const budgetSummary = `BUDGET: planned $${plannedTotal.toLocaleString()}, actual/committed $${actualTotal.toLocaleString()}\n` +
+    b.map((x) => `- ${x.category}/${x.label}: planned $${x.planned.toLocaleString()}, actual $${x.actual.toLocaleString()} [${x.status}]`).join("\n");
+
+  const vendorSummary = `VENDORS (${v.length}):\n` +
+    v.map((x) => `- ${x.name} (${x.type}) [${x.stage}]${x.quote ? ` quote $${x.quote.toLocaleString()}` : ""}${x.notes ? ` — ${x.notes}` : ""}`).join("\n");
+
+  const decisionSummary = `DECISIONS:\n` +
+    d.slice(0, 10).map((x) => `- ${x.title}: ${x.decision}`).join("\n");
+
+  const listingSummary = `ACTIVE LISTINGS (${l.length}):\n` +
+    l.slice(0, 30).map((x) => {
+      const adv = x.advice as { verdict?: string } | null;
+      return `- ${x.address} (${x.neighborhood}) ${x.sqftDisplay}, ${x.priceDisplay}${adv?.verdict ? ` [advisor: ${adv.verdict}]` : ""}`;
+    }).join("\n");
+
+  const all = [taskSummary, budgetSummary, vendorSummary, decisionSummary, listingSummary];
+  const focus: Record<string, string> = {
+    pulse: "Give the partners a state-of-the-business pulse: where the buildout really stands, the one thing most at risk of slipping, and whether spending is on track.",
+    roadmap: "Review the roadmap: what's mis-sequenced, what's missing for a Miami coffee shop opening, what should be in flight right now.",
+    budget: "Review the budget: unrealistic lines, missing cost categories, where actuals are drifting from plan.",
+    vendors: "Review the vendor pipeline: gaps (what they haven't started sourcing), quote reasonableness, negotiation angles.",
+    decisions: "Review recent decisions and flag second-order consequences or anything that should be revisited.",
+  };
+  return `${all.join("\n\n")}\n\n---\n${focus[scope] ?? focus.pulse}`;
+}
+
+export async function generateAdvice(scope: string): Promise<string> {
+  if (!process.env.ANTHROPIC_API_KEY) {
+    throw new Error(
+      "Advisor needs ANTHROPIC_API_KEY set in the environment (Vercel → Settings → Environment Variables).",
+    );
+  }
+  const client = new Anthropic();
+  const resp = await client.messages.create({
+    model: MODEL,
+    max_tokens: 2048,
+    system: SYSTEM,
+    output_config: { effort: "medium" },
+    messages: [{ role: "user", content: await snapshot(scope) }],
+  });
+  if (resp.stop_reason === "refusal") {
+    throw new Error("Advisor declined to answer — try again.");
+  }
+  const body = resp.content
+    .filter((b): b is Anthropic.TextBlock => b.type === "text")
+    .map((b) => b.text)
+    .join("\n")
+    .trim();
+  if (body) {
+    await db.insert(advisorNotes).values({ scope, body });
+  }
+  return body;
+}
+
+export async function latestAdvice(scope: string) {
+  const rows = await db
+    .select()
+    .from(advisorNotes)
+    .where(eq(advisorNotes.scope, scope))
+    .orderBy(desc(advisorNotes.createdAt))
+    .limit(1);
+  return rows[0] ?? null;
+}

@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+  /* Off a Bean — espresso & caramel on warm cream */
+  --color-brand: #8b5a2b; /* caramel: accents, links, primary buttons */
+  --color-brand-dark: #6e4418;
+  --color-brand-soft: #e9d7bd; /* latte surfaces */
+  --color-crema: #f6efe4; /* lightest tint (advice blocks) */
+  --color-mint: #1a7f37; /* good / done / NEW */
+  --color-mint-soft: #ddeede;
+  --color-amber: #8a6d00; /* fair / doing */
+  --color-amber-soft: #f4ecd2;
+  --color-rust: #b32020; /* overpriced / blocked */
+  --color-rust-soft: #f6dcdc;
+  --color-espresso: #2b2118; /* primary text */
+  --color-ink: #2b2118;
+  --color-ink-soft: #6f6050; /* muted body text */
+  --color-paper: #ffffff; /* card background */
+  --color-cream: #faf6f0; /* page canvas */
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 1rem;
+}
+
+.font-display {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-espresso);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Rendered markdown (advisor notes) */
+.md-body { line-height: 1.6; color: var(--color-espresso); font-size: 0.9rem; }
+.md-body h1, .md-body h2, .md-body h3 {
+  font-family: var(--font-display);
+  color: var(--color-brand-dark);
+  margin: 1em 0 0.35em;
+  line-height: 1.2;
+  font-size: 1rem;
+}
+.md-body p, .md-body ul, .md-body ol { margin: 0.5em 0; }
+.md-body ul, .md-body ol { padding-left: 1.25em; }
+.md-body li { margin: 0.22em 0; }
+.md-body a { color: var(--color-brand); font-weight: 700; }
+.md-body strong { color: var(--color-brand-dark); }
+.md-body blockquote { border-left: 3px solid var(--color-brand-soft); padding-left: 12px; color: var(--color-ink-soft); margin: 0.5em 0; }
