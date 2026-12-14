@@ -161,6 +161,46 @@ export async function deleteDecision(id: string) {
   revalidatePath("/decisions");
 }
 
+// ---------- Content calendar ----------
+
+const contentSchema = z.object({
+  hook: z.string().min(3),
+  platform: z.string().min(2),
+  week: z.coerce.number().min(1).max(12),
+  concept: z.string().optional().default(""),
+});
+
+export async function createContentItem(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  await requirePartner();
+  const parsed = contentSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: "Hook, platform and a week (1-12)." };
+  const { contentItems } = await import("@/db/schema");
+  await db.insert(contentItems).values({
+    ...parsed.data,
+    sort: Date.now() % 1000000,
+  });
+  revalidatePath("/content");
+  return {};
+}
+
+export async function setContentStatus(id: string, status: string) {
+  await requirePartner();
+  if (!["idea", "scripted", "shot", "posted"].includes(status)) return;
+  const { contentItems } = await import("@/db/schema");
+  await db.update(contentItems).set({ status }).where(eq(contentItems.id, id));
+  revalidatePath("/content");
+}
+
+export async function deleteContentItem(id: string) {
+  await requirePartner();
+  const { contentItems } = await import("@/db/schema");
+  await db.delete(contentItems).where(eq(contentItems.id, id));
+  revalidatePath("/content");
+}
+
 // ---------- Advisor ----------
 
 export async function askAdvisor(scope: string): Promise<FormState> {

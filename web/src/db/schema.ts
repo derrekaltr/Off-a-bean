@@ -93,6 +93,19 @@ export const recordings = pgTable("recordings", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+/** Mikaela's content calendar: the build-and-open storyline. */
+export const contentItems = pgTable("content_items", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  week: integer("week").notNull().default(1), // 1-12 (first 3 months)
+  platform: text("platform").notNull().default("reel"), // reel|tiktok|story|post|series
+  hook: text("hook").notNull(), // the title/hook line
+  concept: text("concept").default(""), // what the piece actually is
+  status: text("status").notNull().default("idea"), // idea|scripted|shot|posted
+  owner: text("owner").default("Mikaela"),
+  sort: integer("sort").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 /** Street foot-traffic reports, pushed by the Mac's streetpulse worker. */
 export const streets = pgTable("streets", {
   key: text("key").primaryKey(),

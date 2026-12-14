@@ -5,6 +5,7 @@ import { db } from "@/db";
 import {
   advisorNotes,
   budgetItems,
+  contentItems,
   decisions,
   listings,
   tasks,
@@ -26,12 +27,13 @@ and 1-3 concrete actions. Never pad. This is informal guidance, not legal,
 tax or investment advice - no need to say so, they know.`;
 
 async function snapshot(scope: string): Promise<string> {
-  const [t, b, v, d, l] = await Promise.all([
+  const [t, b, v, d, l, c] = await Promise.all([
     db.select().from(tasks),
     db.select().from(budgetItems),
     db.select().from(vendors),
     db.select().from(decisions).orderBy(desc(decisions.createdAt)),
     db.select().from(listings).where(eq(listings.active, true)),
+    db.select().from(contentItems),
   ]);
 
   const taskSummary = `TASKS (${t.length}): ` +
@@ -58,16 +60,25 @@ async function snapshot(scope: string): Promise<string> {
       return `- ${x.address} (${x.neighborhood}) ${x.sqftDisplay}, ${x.priceDisplay}${adv?.verdict ? ` [advisor: ${adv.verdict}]` : ""}`;
     }).join("\n");
 
+  const posted = c.filter((x) => x.status === "posted").length;
+  const contentSummary =
+    `CONTENT CALENDAR (Mikaela, 1.3M IG + TikTok): ${c.length} pieces ` +
+    `planned over 12 weeks, ${posted} posted.\n` +
+    c.filter((x) => x.status !== "posted").slice(0, 12)
+      .map((x) => `- wk${x.week} [${x.platform}/${x.status}] ${x.hook}`)
+      .join("\n");
+
   const { knowledgeContext } = await import("@/lib/brain");
   const knowledge = await knowledgeContext();
   const all = [taskSummary, budgetSummary, vendorSummary, decisionSummary,
-               listingSummary + knowledge];
+               contentSummary, listingSummary + knowledge];
   const focus: Record<string, string> = {
     pulse: "Give the partners a state-of-the-business pulse: where the buildout really stands, the one thing most at risk of slipping, and whether spending is on track.",
     roadmap: "Review the roadmap: what's mis-sequenced, what's missing for a Miami coffee shop opening, what should be in flight right now.",
     budget: "Review the budget: unrealistic lines, missing cost categories, where actuals are drifting from plan.",
     vendors: "Review the vendor pipeline: gaps (what they haven't started sourcing), quote reasonableness, negotiation angles.",
     decisions: "Review recent decisions and flag second-order consequences or anything that should be revisited.",
+    content: "Review Mikaela's content calendar against where the buildout actually stands: which planned pieces are now shootable (or stale), what real moments coming up this week deserve coverage, pacing vs the 12-week arc, and bilingual/Miami angles being missed. Mikaela has 1.3M IG followers + TikTok; the storyline is 'building my first coffee shop in Miami'.",
   };
   return `${all.join("\n\n")}\n\n---\n${focus[scope] ?? focus.pulse}`;
 }
