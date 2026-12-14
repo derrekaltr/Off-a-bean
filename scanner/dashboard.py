@@ -47,7 +47,11 @@ TEMPLATE = Template("""<!doctype html>
     footer { padding:0 16px 32px; }
   }
   .card { background:var(--card); border-radius:14px; overflow:hidden;
-          box-shadow:0 1px 4px rgba(43,33,24,.08); display:flex; flex-direction:column; }
+          box-shadow:0 1px 4px rgba(43,33,24,.08); display:flex; flex-direction:column;
+          position:relative; }
+  .card a.cardlink { position:absolute; inset:0; z-index:1; }
+  .card:active { transform:scale(.99); }
+  @media (hover:hover) { .card:hover { box-shadow:0 3px 14px rgba(43,33,24,.16); } }
   .card img { width:100%; height:170px; object-fit:cover; background:#e8dfd2; }
   .noimg { width:100%; height:170px; background:linear-gradient(135deg,#e8dfd2,#d8c6ad);
            display:flex; align-items:center; justify-content:center; color:#9a8768; font-size:40px; }
@@ -86,11 +90,13 @@ TEMPLATE = Template("""<!doctype html>
 <div class="grid">
 {% for l in listings %}
   <div class="card" data-hood="{{ l.neighborhood }}" data-new="{{ 1 if l.is_new else 0 }}">
+    <a class="cardlink" href="{{ l.url }}" target="_blank"
+       aria-label="Open listing: {{ l.title or l.address }}"></a>
     {% if l.photo_url %}<img src="{{ l.photo_url }}" alt="" loading="lazy">
     {% else %}<div class="noimg">☕</div>{% endif %}
     <div class="body">
       <div class="top">
-        <div class="title"><a href="{{ l.url }}" target="_blank">{{ l.title or l.address }}</a></div>
+        <div class="title">{{ l.title or l.address }}</div>
         <div>
           {% if l.is_new %}<span class="badge new">NEW</span>{% endif %}
           <span class="badge hood">{{ l.neighborhood|title }}</span>
