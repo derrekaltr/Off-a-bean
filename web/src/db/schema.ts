@@ -77,6 +77,21 @@ export const listings = pgTable("listings", {
   lastSeen: timestamp("last_seen").defaultNow().notNull(),
 });
 
+/** Call recordings: audio dropped by partners, transcribed by the Mac worker. */
+export const recordings = pgTable("recordings", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  title: text("title").notNull(),
+  uploadedBy: text("uploaded_by").default(""),
+  audioUrl: text("audio_url").default(""), // Vercel Blob URL ("" = pasted transcript)
+  // uploaded -> transcribing -> transcribed -> digested  (| failed)
+  status: text("status").notNull().default("uploaded"),
+  transcript: text("transcript").default(""),
+  digest: text("digest").default(""), // markdown: gist / decisions / action items
+  error: text("error").default(""),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 /** Cached advisor notes per module. */
 export const advisorNotes = pgTable("advisor_notes", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -90,4 +105,5 @@ export type BudgetItem = typeof budgetItems.$inferSelect;
 export type Vendor = typeof vendors.$inferSelect;
 export type Decision = typeof decisions.$inferSelect;
 export type ListingRow = typeof listings.$inferSelect;
+export type Recording = typeof recordings.$inferSelect;
 export type AdvisorNote = typeof advisorNotes.$inferSelect;

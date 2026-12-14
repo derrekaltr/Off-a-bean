@@ -5,14 +5,24 @@ Two pieces:
 1. **HQ ops panel** (`web/`) — **https://off-a-bean-hq.vercel.app** —
    partner dashboard for the whole buildout: Pulse (stats + advisor's
    state-of-the-business take), Roadmap (35-task phased opening checklist),
-   Site Hunt (live listings from the scanner), Budget (planned vs. actual),
-   Vendors (pipeline + quotes) and Decisions log. Shared-passcode login
-   (passcode is in the partner group chat; set via `PANEL_PASSCODE` on
-   Vercel). Next.js 16 + Drizzle/Neon, deployed with
-   `cd web && vercel deploy --prod`. The AI advisor on every tab needs
-   `ANTHROPIC_API_KEY` set in Vercel env vars. The scanner below pushes
-   listings into it after every run (`hq:` in `config.yaml` +
-   `HQ_SYNC_TOKEN` in `.env`, matching the panel's `SYNC_TOKEN`).
+   Site Hunt (live listings from the scanner), Calls (drop call audio →
+   transcript → digest → push action items onto the roadmap), Budget
+   (planned vs. actual), Vendors (pipeline + quotes) and Decisions log.
+   Shared-passcode login (passcode is in the partner group chat; set via
+   `PANEL_PASSCODE` on Vercel). Next.js 16 + Drizzle/Neon + Vercel Blob,
+   deployed with `cd web && vercel deploy --prod`. The AI advisor and the
+   call digests need `ANTHROPIC_API_KEY` set in Vercel env vars. The
+   scanner below pushes listings into it after every run (`hq:` in
+   `config.yaml` + `HQ_SYNC_TOKEN` in `.env`, matching the panel's
+   `SYNC_TOKEN`).
+
+   **Calls pipeline**: audio uploads go browser → Vercel Blob; the Mac's
+   `com.offabean.transcriber` launchd job (every 10 min,
+   `scripts/install-transcriber.sh`) polls `/api/calls/queue`, transcribes
+   locally with whisper.cpp (`whisper-cli` + ffmpeg via Homebrew, model at
+   `~/.cache/whisper-models/ggml-small.bin`), and posts the transcript
+   back; the panel digests it with Claude into gist / decisions / action
+   items, each promotable to the Roadmap's "From calls" inbox.
 
 2. **Site scanner** (`scanner/`) — everything below.
 

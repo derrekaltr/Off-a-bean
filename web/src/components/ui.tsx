@@ -10,11 +10,13 @@ export function StatTile({
   sub?: string;
 }) {
   return (
-    <div className="rounded-card border border-ink/10 bg-paper p-4">
-      <div className="text-xs font-bold tracking-wide text-ink-soft uppercase">
+    <div className="rounded-card border border-ink/10 bg-paper p-3 sm:p-4">
+      <div className="text-[11px] font-bold tracking-wide text-ink-soft uppercase sm:text-xs">
         {label}
       </div>
-      <div className="font-display mt-1 text-2xl">{value}</div>
+      <div className="font-display mt-1 text-xl tabular-nums sm:text-2xl">
+        {value}
+      </div>
       {sub && <div className="mt-0.5 text-xs font-medium text-ink-soft">{sub}</div>}
     </div>
   );
@@ -65,4 +67,19 @@ export function MD({ text }: { text: string }) {
 export function money(n: number | null | undefined): string {
   if (n == null) return "—";
   return "$" + Math.round(n).toLocaleString("en-US");
+}
+
+/** Compact for stat tiles on small screens: $340K, $1.2M. */
+export function moneyCompact(n: number | null | undefined): string {
+  if (n == null) return "—";
+  if (Math.abs(n) >= 10000) {
+    return (
+      "$" +
+      new Intl.NumberFormat("en-US", {
+        notation: "compact",
+        maximumFractionDigits: 1,
+      }).format(n)
+    );
+  }
+  return money(n);
 }

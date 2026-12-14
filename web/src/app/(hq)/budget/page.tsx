@@ -1,7 +1,7 @@
 import { asc } from "drizzle-orm";
 import { db } from "@/db";
 import { budgetItems } from "@/db/schema";
-import { StatTile, money } from "@/components/ui";
+import { StatTile, money, moneyCompact } from "@/components/ui";
 import { AdvisorNote } from "../AdvisorNote";
 import { BudgetRow } from "./BudgetRow";
 import { NewBudgetForm } from "./NewBudgetForm";
@@ -27,10 +27,10 @@ export default async function BudgetPage() {
 
   return (
     <main>
-      <div className="mt-6 grid grid-cols-3 gap-3">
-        <StatTile label="Planned" value={money(planned)} />
-        <StatTile label="Committed" value={money(committed)} />
-        <StatTile label="Paid out" value={money(paid)} />
+      <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
+        <StatTile label="Planned" value={moneyCompact(planned)} />
+        <StatTile label="Committed" value={moneyCompact(committed)} />
+        <StatTile label="Paid out" value={moneyCompact(paid)} />
       </div>
       <AdvisorNote scope="budget" />
       <NewBudgetForm categories={CATEGORIES} />

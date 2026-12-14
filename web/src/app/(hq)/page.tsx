@@ -2,7 +2,7 @@ import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { budgetItems, decisions, listings, tasks } from "@/db/schema";
-import { Badge, StatTile, money } from "@/components/ui";
+import { Badge, StatTile, moneyCompact } from "@/components/ui";
 import { AdvisorNote } from "./AdvisorNote";
 
 export default async function PulsePage() {
@@ -35,8 +35,8 @@ export default async function PulsePage() {
         />
         <StatTile
           label="Committed"
-          value={money(spent)}
-          sub={`of ${money(planned)} planned`}
+          value={moneyCompact(spent)}
+          sub={`of ${moneyCompact(planned)} planned`}
         />
         <StatTile
           label="Site hunt"

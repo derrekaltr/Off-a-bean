@@ -6,6 +6,7 @@ import { NewTaskForm } from "./NewTaskForm";
 import { TaskRow } from "./TaskRow";
 
 export const PHASES: { key: string; label: string }[] = [
+  { key: "inbox", label: "📞 From calls (sort these)" },
   { key: "formation", label: "1 · Formation & money" },
   { key: "location", label: "2 · Location & lease" },
   { key: "permits", label: "3 · Permits & licenses" },

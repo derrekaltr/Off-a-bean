@@ -21,8 +21,8 @@ export function BudgetRow({ item }: { item: BudgetItem }) {
   const over = item.actual > item.planned && item.planned > 0;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-ink/10 bg-paper px-4 py-3">
-      <div className="min-w-0 flex-1">
+    <div className="flex flex-col gap-2 rounded-card border border-ink/10 bg-paper px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0 sm:flex-1">
         <div className="text-sm font-bold">{item.label}</div>
         <div className="text-xs font-medium text-ink-soft">
           planned ${item.planned.toLocaleString()}
