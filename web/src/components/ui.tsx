@@ -44,6 +44,12 @@ const badgeStyles: Record<string, string> = {
   fair: "bg-amber-soft text-amber",
   overpriced: "bg-rust-soft text-rust",
   unpriced: "bg-cream text-ink-soft border border-ink/15",
+  // bean lifecycle
+  candidate: "bg-cream text-ink-soft border border-ink/15",
+  queued: "bg-amber-soft text-amber",
+  featured: "bg-mint-soft text-mint",
+  archived: "bg-cream text-ink-soft/60 border border-ink/10",
+  rejected: "bg-rust-soft text-rust",
 };
 
 export function Badge({ value }: { value: string }) {

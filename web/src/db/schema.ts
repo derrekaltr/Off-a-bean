@@ -138,10 +138,39 @@ export const brainItems = pgTable("brain_items", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+/** Weekly bean program: research-agent candidates + the partner-curated
+ *  rotation. One bean is "featured" at a time; archived rows keep their
+ *  featuredWeekStart as history. */
+export const beans = pgTable("beans", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: text("name").notNull(),
+  roaster: text("roaster").default(""),
+  originCountry: text("origin_country").default(""),
+  originRegion: text("origin_region").default(""),
+  farm: text("farm").default(""), // farm / producer / cooperative
+  variety: text("variety").default(""),
+  process: text("process").default(""), // washed, natural, honey, anaerobic…
+  altitude: text("altitude").default(""), // free text: "1,900–2,100 masl"
+  tastingNotes: text("tasting_notes").default(""), // comma-separated
+  story: text("story").default(""), // markdown: producer story (flyer body)
+  sourceUrl: text("source_url").default(""), // roaster product page (buy beans)
+  imageUrl: text("image_url").default(""),
+  drinkPrice: doublePrecision("drink_price"), // in-store cup price
+  bagPrice: doublePrecision("bag_price"), // retail bag price
+  bagSize: text("bag_size").default(""), // "250 g" / "12 oz"
+  wholesaleCost: doublePrecision("wholesale_cost"), // our per-bag cost
+  status: text("status").notNull().default("candidate"), // candidate | queued | featured | archived | rejected
+  featuredWeekStart: text("featured_week_start").default(""), // YYYY-MM-DD (Monday)
+  research: jsonb("research"), // { sources: [{url,title}], foundAt, model } — null for manual adds
+  addedBy: text("added_by").default(""), // "" = research agent, else partner name
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 /** Cached advisor notes per module. */
 export const advisorNotes = pgTable("advisor_notes", {
   id: uuid("id").defaultRandom().primaryKey(),
-  scope: text("scope").notNull(), // pulse | roadmap | budget | vendors | decisions
+  scope: text("scope").notNull(), // pulse | roadmap | budget | vendors | decisions | content | beans | weekly
   body: text("body").notNull(), // markdown
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -152,4 +181,5 @@ export type Vendor = typeof vendors.$inferSelect;
 export type Decision = typeof decisions.$inferSelect;
 export type ListingRow = typeof listings.$inferSelect;
 export type Recording = typeof recordings.$inferSelect;
+export type Bean = typeof beans.$inferSelect;
 export type AdvisorNote = typeof advisorNotes.$inferSelect;

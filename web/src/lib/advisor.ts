@@ -62,7 +62,7 @@ async function snapshot(scope: string): Promise<string> {
 
   const posted = c.filter((x) => x.status === "posted").length;
   const contentSummary =
-    `CONTENT CALENDAR (Mikaela, 1.3M IG + TikTok): ${c.length} pieces ` +
+    `CONTENT CALENDAR (Mikaela: 1.34M IG + 4.1M TikTok, verified): ${c.length} pieces ` +
     `planned over 12 weeks, ${posted} posted.\n` +
     c.filter((x) => x.status !== "posted").slice(0, 12)
       .map((x) => `- wk${x.week} [${x.platform}/${x.status}] ${x.hook}`)
