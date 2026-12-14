@@ -22,12 +22,29 @@ TEMPLATE = Template("""<!doctype html>
   header { padding:28px 32px 10px; }
   h1 { margin:0 0 4px; font-size:26px; letter-spacing:-0.5px; }
   .sub { color:#7a6a58; font-size:14px; }
-  .filters { padding:10px 32px 4px; display:flex; gap:8px; flex-wrap:wrap; }
+  .filters { padding:10px 32px 8px; display:flex; gap:8px; flex-wrap:wrap;
+             position:sticky; top:0; background:var(--bg); z-index:10; }
   .filters button { border:1px solid #d8cbb8; background:#fff; border-radius:999px;
-    padding:6px 14px; font-size:13px; cursor:pointer; color:var(--ink); }
+    padding:9px 16px; font-size:14px; cursor:pointer; color:var(--ink);
+    min-height:40px; }
   .filters button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr));
           gap:18px; padding:18px 32px 48px; }
+  @media (max-width: 700px) {
+    header { padding:18px 16px 6px; }
+    h1 { font-size:21px; }
+    .sub { font-size:13px; line-height:1.4; }
+    .filters { padding:8px 16px 8px; overflow-x:auto; flex-wrap:nowrap;
+               -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+    .filters::-webkit-scrollbar { display:none; }
+    .filters button { flex:0 0 auto; }
+    .grid { grid-template-columns:1fr; gap:14px; padding:12px 16px 40px; }
+    .card img, .noimg { height:200px; }
+    .title { font-size:16.5px; }
+    .meta { font-size:14px; }
+    .advice { font-size:13.5px; }
+    footer { padding:0 16px 32px; }
+  }
   .card { background:var(--card); border-radius:14px; overflow:hidden;
           box-shadow:0 1px 4px rgba(43,33,24,.08); display:flex; flex-direction:column; }
   .card img { width:100%; height:170px; object-fit:cover; background:#e8dfd2; }

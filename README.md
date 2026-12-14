@@ -26,14 +26,20 @@ dashboard.
   regenerated only when the price changes.
 - **Alerts**: iMessage via Messages.app — to a named group chat and/or a
   direct number. ≤3 new listings → one text each; more → a single digest.
-- **Dashboard**: `dashboard/index.html`, static, regenerated every run.
-  Filter chips for Wynwood / Edgewater / New (48h).
+- **Dashboard**: static HTML regenerated every run, mobile-first (single
+  column, sticky filter chips for Wynwood / Edgewater / New 48h). Served on
+  port 8737 so it opens on your phone over Tailscale:
+  **http://locklys-mac-mini.tail0fbf25.ts.net:8737** — that's the link the
+  texts use (`notify.dashboard_url` in `config.yaml`; update the hostname if
+  the scanner moves Macs). Partners who aren't on the tailnet can't open the
+  dashboard, but their texts carry the full listing details and source link.
 
 ## Setup (one time, per Mac)
 
 ```bash
-scripts/setup.sh              # venv, deps, Chromium, baseline run
-scripts/install-launchd.sh    # schedule 9:00 AM + 5:00 PM daily
+scripts/setup.sh                      # venv, deps, Chromium, baseline run
+scripts/install-launchd.sh            # schedule 9:00 AM + 5:00 PM daily
+scripts/install-dashboard-server.sh   # serve dashboard/ on :8737 for phones
 ```
 
 Then:

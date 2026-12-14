@@ -77,12 +77,14 @@ def main(argv: list[str] | None = None) -> int:
     # 5. Notify.
     notify_cfg = config.get("notify") or {}
     threshold = notify_cfg.get("batch_threshold", 3)
+    dash_link = (notify_cfg.get("dashboard_url") or "").strip() \
+        or str(resolve_path(config, "dashboard"))
     if not dry_run and new_listings:
         if baseline:
             msg = (f"☕ Off a Bean scanner is live! Tracking {len(matched)} current "
                    f"retail listings in Wynwood/Edgewater (1,500–3,000 sqft). "
                    f"You'll get a text whenever something new hits the market. "
-                   f"Dashboard: {resolve_path(config, 'dashboard')}")
+                   f"Dashboard: {dash_link}")
             errors += imessage.send_all(config, msg)
         elif len(new_listings) <= threshold:
             for lst in new_listings:
@@ -94,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
             for lst in new_listings:
                 lines.append(f"• {lst.address or lst.title} — {lst.sqft_display}, "
                              f"{lst.price_display}")
-            lines.append(f"Dashboard: {resolve_path(config, 'dashboard')}")
+            lines.append(f"Dashboard: {dash_link}")
             errors += imessage.send_all(config, "\n".join(lines))
 
     # 6. Render dashboard.

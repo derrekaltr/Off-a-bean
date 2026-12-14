@@ -35,6 +35,10 @@ notify:
   direct_number: ""
   # Max individual texts per run before collapsing into one summary message.
   batch_threshold: 3
+  # URL used as the dashboard link in texts (must be reachable from phones).
+  # Served by scripts/install-dashboard-server.sh; change the hostname if the
+  # scanner moves to another Mac (e.g. derreks-mac-studio).
+  dashboard_url: "http://locklys-mac-mini.tail0fbf25.ts.net:8737"
 
 advisor:
   enabled: true
