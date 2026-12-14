@@ -100,6 +100,41 @@ export async function generateAdvice(scope: string): Promise<string> {
   return body;
 }
 
+const WEEKLY_SYSTEM = `You write the Monday-morning text message to the
+three partners building "Off a Bean" (startup coffee shop, Wynwood/
+Edgewater Miami). You are their blunt, sharp advisor. You get the full
+platform state (roadmap, budget, vendors, decisions, live site listings,
+knowledge base). Write a PLAIN TEXT message (no markdown, no asterisks,
+no headers) that reads like a text from a trusted operator. Structure:
+one opening line on where the business really stands; then 3-5 short
+lines each starting with an emoji (📍 sites, ✅ progress, 💸 money,
+⚠️ risks/blocked, 👉 this week's one priority). Name names when a task
+has an owner. Keep the WHOLE message under 900 characters. End with the
+👉 line - the single most important thing to do this week.`;
+
+/** Monday-morning partner text. Stored under scope "weekly". */
+export async function generateWeeklyText(): Promise<string> {
+  if (!process.env.ANTHROPIC_API_KEY) {
+    throw new Error("ANTHROPIC_API_KEY not set.");
+  }
+  const client = new Anthropic();
+  const resp = await client.messages.create({
+    model: MODEL,
+    max_tokens: 1024,
+    system: WEEKLY_SYSTEM,
+    output_config: { effort: "medium" },
+    messages: [{ role: "user", content: await snapshot("pulse") }],
+  });
+  if (resp.stop_reason === "refusal") throw new Error("Weekly text declined.");
+  const body = resp.content
+    .filter((b): b is Anthropic.TextBlock => b.type === "text")
+    .map((b) => b.text)
+    .join("\n")
+    .trim();
+  if (body) await db.insert(advisorNotes).values({ scope: "weekly", body });
+  return body;
+}
+
 export async function latestAdvice(scope: string) {
   const rows = await db
     .select()
