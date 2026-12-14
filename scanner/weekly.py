@@ -14,6 +14,25 @@ from .config import load_config
 from .notify import imessage
 
 
+def research_beans(url: str, token: str) -> list[str]:
+    """Kick the weekly bean research agent. Best-effort: a failure here must
+    never block the Monday text."""
+    req = urllib.request.Request(
+        f"{url}/api/beans/research",
+        data=b"{}",
+        headers={"Authorization": f"Bearer {token}",
+                 "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=290) as resp:
+            added = json.loads(resp.read().decode()).get("added") or []
+            return [str(a) for a in added]
+    except Exception as e:  # noqa: BLE001
+        print(f"weekly: bean research skipped: {e}", file=sys.stderr)
+        return []
+
+
 def main() -> int:
     config = load_config()
     hq = config.get("hq") or {}
@@ -22,6 +41,8 @@ def main() -> int:
     if not url or not token:
         print("weekly: hq.url or HQ_SYNC_TOKEN missing", file=sys.stderr)
         return 1
+
+    beans = research_beans(url, token)
 
     req = urllib.request.Request(
         f"{url}/api/advisor/weekly",
@@ -35,6 +56,11 @@ def main() -> int:
     if not text:
         print("weekly: empty digest", file=sys.stderr)
         return 1
+
+    if beans:
+        shown = ", ".join(beans[:3])
+        more = f" +{len(beans) - 3} more" if len(beans) > 3 else ""
+        text += f"\n☕ New bean candidates: {shown}{more} — review in HQ › Beans"
 
     errors = imessage.send_all(config, text)
     if errors:

@@ -70,6 +70,12 @@ export function MD({ text }: { text: string }) {
   );
 }
 
+/** Small prices that keep cents when they have them: $4.50, $22. */
+export function price(n: number | null | undefined): string {
+  if (n == null) return "—";
+  return "$" + (Number.isInteger(n) ? n : n.toFixed(2));
+}
+
 export function money(n: number | null | undefined): string {
   if (n == null) return "—";
   return "$" + Math.round(n).toLocaleString("en-US");

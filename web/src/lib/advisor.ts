@@ -4,6 +4,7 @@ import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import {
   advisorNotes,
+  beans,
   budgetItems,
   contentItems,
   decisions,
@@ -27,13 +28,14 @@ and 1-3 concrete actions. Never pad. This is informal guidance, not legal,
 tax or investment advice - no need to say so, they know.`;
 
 async function snapshot(scope: string): Promise<string> {
-  const [t, b, v, d, l, c] = await Promise.all([
+  const [t, b, v, d, l, c, bn] = await Promise.all([
     db.select().from(tasks),
     db.select().from(budgetItems),
     db.select().from(vendors),
     db.select().from(decisions).orderBy(desc(decisions.createdAt)),
     db.select().from(listings).where(eq(listings.active, true)),
     db.select().from(contentItems),
+    db.select().from(beans),
   ]);
 
   const taskSummary = `TASKS (${t.length}): ` +
@@ -68,16 +70,34 @@ async function snapshot(scope: string): Promise<string> {
       .map((x) => `- wk${x.week} [${x.platform}/${x.status}] ${x.hook}`)
       .join("\n");
 
+  const featured = bn.find((x) => x.status === "featured");
+  const beanLine = (x: (typeof bn)[number]) => {
+    const margin =
+      x.bagPrice != null && x.wholesaleCost != null
+        ? ` margin $${(x.bagPrice - x.wholesaleCost).toFixed(2)}/bag`
+        : "";
+    return `${x.name}${x.roaster ? ` (${x.roaster})` : ""} — ${[x.originCountry, x.process].filter(Boolean).join(", ")}${x.bagPrice != null ? `, bag $${x.bagPrice}` : ""}${x.drinkPrice != null ? `, cup $${x.drinkPrice}` : ""}${margin}`;
+  };
+  const beanSummary =
+    `WEEKLY BEAN PROGRAM (${bn.length} beans; featured weekly, sold as cups + retail bags):\n` +
+    `- featured: ${featured ? `${beanLine(featured)} [wk of ${featured.featuredWeekStart}]` : "(none yet)"}\n` +
+    bn.filter((x) => x.status === "candidate").slice(0, 8)
+      .map((x) => `- candidate: ${beanLine(x)}`).join("\n") +
+    "\n" +
+    bn.filter((x) => x.status === "queued").slice(0, 8)
+      .map((x) => `- queued: ${beanLine(x)}`).join("\n");
+
   const { knowledgeContext } = await import("@/lib/brain");
   const knowledge = await knowledgeContext();
   const all = [taskSummary, budgetSummary, vendorSummary, decisionSummary,
-               contentSummary, listingSummary + knowledge];
+               contentSummary, beanSummary, listingSummary + knowledge];
   const focus: Record<string, string> = {
     pulse: "Give the partners a state-of-the-business pulse: where the buildout really stands, the one thing most at risk of slipping, and whether spending is on track.",
     roadmap: "Review the roadmap: what's mis-sequenced, what's missing for a Miami coffee shop opening, what should be in flight right now.",
     budget: "Review the budget: unrealistic lines, missing cost categories, where actuals are drifting from plan.",
     vendors: "Review the vendor pipeline: gaps (what they haven't started sourcing), quote reasonableness, negotiation angles.",
     decisions: "Review recent decisions and flag second-order consequences or anything that should be revisited.",
+    beans: "Review the weekly bean program: is the featured bean priced right for Wynwood (cup price vs wholesale cost, bag margin), which candidate or queued bean deserves next week and why, and what the rotation is missing (origins, processes, price points). Flag any candidate that looks like hype over substance.",
     content: "Review Mikaela's content calendar against where the buildout actually stands: which planned pieces are now shootable (or stale), what real moments coming up this week deserve coverage, pacing vs the 12-week arc, and bilingual/Miami angles being missed. Mikaela has 1.3M IG followers + TikTok; the storyline is 'building my first coffee shop in Miami'.",
   };
   return `${all.join("\n\n")}\n\n---\n${focus[scope] ?? focus.pulse}`;

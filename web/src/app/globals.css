@@ -41,6 +41,27 @@ body {
   }
 }
 
+/* Bean-of-the-week flyer printing */
+@page {
+  size: letter;
+  margin: 0.5in;
+}
+@media print {
+  body {
+    background: white;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .flyer {
+    max-width: 100%;
+    break-inside: avoid;
+    /* keep brand surfaces (crema panel, espresso band) inked on paper */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
 /* Rendered markdown (advisor notes) */
 .md-body { line-height: 1.6; color: var(--color-espresso); font-size: 0.9rem; }
 .md-body h1, .md-body h2, .md-body h3 {
