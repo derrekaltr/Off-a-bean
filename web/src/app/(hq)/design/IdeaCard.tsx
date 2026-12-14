@@ -46,7 +46,10 @@ export function IdeaImage({
   className: string;
   onFail?: () => void;
 }) {
-  const [failed, setFailed] = useState(false);
+  // Track which src failed so a new URL (e.g. a fresh AI render replacing
+  // a hotlink-blocked photo) gets a clean attempt.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const failed = failedSrc === src;
   if (!src || failed) {
     return (
       <div className={`flex items-center justify-center bg-brand-soft text-4xl ${className}`}>
@@ -62,7 +65,7 @@ export function IdeaImage({
       loading="lazy"
       referrerPolicy="no-referrer"
       onError={() => {
-        setFailed(true);
+        setFailedSrc(src);
         onFail?.();
       }}
       className={`bg-brand-soft object-cover ${className}`}
@@ -76,14 +79,16 @@ function IdeaImageHeader({ idea }: { idea: DesignIdea }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   // A stored image can still 403 at render time (hotlink-blocked source);
-  // treat that the same as having no image so Visualize is offered.
-  const [imgFailed, setImgFailed] = useState(false);
+  // treat that the same as having no image so Visualize is offered. Keyed
+  // by URL so a fresh render clears the failure.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const imgFailed = failedUrl === (idea.imageUrl ?? "");
   return (
     <div className="relative">
       <IdeaImage
         src={idea.imageUrl ?? ""}
         className="h-48 w-full"
-        onFail={() => setImgFailed(true)}
+        onFail={() => setFailedUrl(idea.imageUrl ?? "")}
       />
       <div className="absolute top-2 left-2">
         <CategoryPill category={idea.category} />
