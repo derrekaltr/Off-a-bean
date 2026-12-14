@@ -104,6 +104,27 @@ export const streets = pgTable("streets", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+/** The Brain: dumped knowledge (audio/PDF/docs/sheets/text) that updates
+ *  the rest of the platform via applied proposals + advisor context. */
+export const brainItems = pgTable("brain_items", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").default(""), // "what this is", from the uploader
+  kind: text("kind").notNull().default("text"), // audio|pdf|doc|sheet|text|link
+  fileUrl: text("file_url").default(""), // Vercel Blob ("" for pasted text)
+  uploadedBy: text("uploaded_by").default(""),
+  // uploaded -> extracting -> extracted -> processed | failed
+  status: text("status").notNull().default("uploaded"),
+  extractedText: text("extracted_text").default(""),
+  summary: text("summary").default(""), // advisor's digest (markdown)
+  // [{type: add_task|add_budget_item|add_vendor|log_decision|note,
+  //   payload: {...}, rationale, applied: bool}]
+  proposals: jsonb("proposals"),
+  error: text("error").default(""),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 /** Cached advisor notes per module. */
 export const advisorNotes = pgTable("advisor_notes", {
   id: uuid("id").defaultRandom().primaryKey(),

@@ -58,7 +58,10 @@ async function snapshot(scope: string): Promise<string> {
       return `- ${x.address} (${x.neighborhood}) ${x.sqftDisplay}, ${x.priceDisplay}${adv?.verdict ? ` [advisor: ${adv.verdict}]` : ""}`;
     }).join("\n");
 
-  const all = [taskSummary, budgetSummary, vendorSummary, decisionSummary, listingSummary];
+  const { knowledgeContext } = await import("@/lib/brain");
+  const knowledge = await knowledgeContext();
+  const all = [taskSummary, budgetSummary, vendorSummary, decisionSummary,
+               listingSummary + knowledge];
   const focus: Record<string, string> = {
     pulse: "Give the partners a state-of-the-business pulse: where the buildout really stands, the one thing most at risk of slipping, and whether spending is on track.",
     roadmap: "Review the roadmap: what's mis-sequenced, what's missing for a Miami coffee shop opening, what should be in flight right now.",

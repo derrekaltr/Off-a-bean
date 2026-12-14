@@ -8,6 +8,7 @@ const tabs = [
   { href: "/roadmap", label: "Roadmap" },
   { href: "/sites", label: "Site Hunt" },
   { href: "/calls", label: "Calls" },
+  { href: "/brain", label: "Brain" },
   { href: "/budget", label: "Budget" },
   { href: "/vendors", label: "Vendors" },
   { href: "/decisions", label: "Decisions" },
