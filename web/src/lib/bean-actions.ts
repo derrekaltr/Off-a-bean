@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { format, startOfWeek } from "date-fns";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
@@ -118,13 +119,19 @@ export async function deleteBean(id: string) {
 }
 
 /** "Research now" button: run the weekly research agent on demand. */
-export async function researchNow(): Promise<FormState & { added?: string[] }> {
+export async function researchNow(): Promise<FormState & { started?: boolean }> {
   await requirePartner();
-  try {
-    const added = await researchBeans();
-    revalidatePath("/beans");
-    return { added };
-  } catch (e) {
-    return { error: e instanceof Error ? e.message : "Research failed." };
-  }
+  // Fire-and-forget: the response returns immediately so the partner can
+  // leave the page; the research finishes server-side via after() (the
+  // function stays alive up to the segment's maxDuration).
+  after(async () => {
+    try {
+      await researchBeans();
+      // No revalidatePath here: it's invalid after the response is sent,
+      // and /beans re-reads the DB on every visit anyway.
+    } catch (e) {
+      console.error("bean research (background) failed:", e);
+    }
+  });
+  return { started: true };
 }

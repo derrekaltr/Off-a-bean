@@ -14,13 +14,17 @@ export function ResearchButton() {
             setNote("");
             const res = await researchNow();
             if (res.error) setNote(res.error);
-            else if (!res.added?.length) setNote("Nothing new this time.");
+            else
+              setNote(
+                "Scouting in the background — new candidates appear here " +
+                "in a few minutes. Feel free to leave this page.",
+              );
           })
         }
-        disabled={pending}
+        disabled={pending || note.startsWith("Scouting")}
         className="rounded-full bg-brand px-4 py-2 text-sm font-bold text-cream disabled:opacity-60"
       >
-        {pending ? "Scouting the world… (takes a minute)" : "🔎 Research now"}
+        {note.startsWith("Scouting") ? "🔎 Researching…" : "🔎 Research now"}
       </button>
       {note && <span className="text-xs font-bold text-ink-soft">{note}</span>}
     </div>
