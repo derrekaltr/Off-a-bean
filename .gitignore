@@ -1,0 +1,11 @@
+.venv/
+.env
+data/
+dashboard/
+__pycache__/
+*.pyc
+.pytest_cache/
+.context/
+# raw probe capture (large; the parsed fixtures used by tests stay in git)
+tests/fixtures/crexi_search_capture.json
+config.local.yaml
