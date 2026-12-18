@@ -9,3 +9,8 @@ __pycache__/
 # raw probe capture (large; the parsed fixtures used by tests stay in git)
 tests/fixtures/crexi_search_capture.json
 config.local.yaml
+
+# macOS Finder metadata — it is not work and it made repo-sync report
+# "uncommitted work ... the repository is public" every run.
+.DS_Store
+**/.DS_Store
