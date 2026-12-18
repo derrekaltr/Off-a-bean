@@ -170,7 +170,10 @@ export async function generateWeeklyText(): Promise<string> {
   const client = new Anthropic();
   const resp = await client.messages.create({
     model: MODEL,
-    max_tokens: 1024,
+    // The text itself is <900 chars, but reasoning shares this budget —
+    // at 1024 the model could spend it all thinking and return no text
+    // (the silent empty digest of 2026-12-14).
+    max_tokens: 4096,
     system: WEEKLY_SYSTEM,
     output_config: { effort: "medium" },
     messages: [{ role: "user", content: await snapshot("pulse") }],

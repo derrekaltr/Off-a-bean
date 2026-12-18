@@ -52,6 +52,23 @@ def research_design(url: str, token: str) -> list[str]:
         return []
 
 
+def fetch_digest(url: str, token: str) -> str:
+    """One attempt at the weekly digest. Returns "" on empty or error."""
+    req = urllib.request.Request(
+        f"{url}/api/advisor/weekly",
+        data=b"{}",
+        headers={"Authorization": f"Bearer {token}",
+                 "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=290) as resp:
+            return json.loads(resp.read().decode()).get("text", "").strip()
+    except Exception as e:  # noqa: BLE001
+        print(f"weekly: digest attempt failed: {e}", file=sys.stderr)
+        return ""
+
+
 def main() -> int:
     config = load_config()
     hq = config.get("hq") or {}
@@ -64,18 +81,15 @@ def main() -> int:
     beans = research_beans(url, token)
     designs = research_design(url, token)
 
-    req = urllib.request.Request(
-        f"{url}/api/advisor/weekly",
-        data=b"{}",
-        headers={"Authorization": f"Bearer {token}",
-                 "Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=290) as resp:
-        text = json.loads(resp.read().decode()).get("text", "").strip()
+    # The model occasionally returns an empty digest; retry once. If it is
+    # still empty, fall back to a stub so the research lines (and the fact
+    # that something is off) still reach the partners instead of silence —
+    # that silent exit is exactly what ate the 2026-12-14 Monday text.
+    text = fetch_digest(url, token) or fetch_digest(url, token)
     if not text:
-        print("weekly: empty digest", file=sys.stderr)
-        return 1
+        print("weekly: empty digest after retry; sending fallback", file=sys.stderr)
+        text = ("Monday check-in: the advisor's digest didn't generate this "
+                "week (see HQ › Pulse for the latest numbers).")
 
     if beans:
         shown = ", ".join(beans[:3])
