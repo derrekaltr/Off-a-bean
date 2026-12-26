@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Off a Bean — Site Hunt</title>
+<style>
+  :root { --bg:#faf6f0; --card:#fff; --ink:#2b2118; --accent:#8b5a2b; --new:#1a7f37; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, 'Helvetica Neue', sans-serif;
+         background:var(--bg); color:var(--ink); }
+  header { padding:28px 32px 10px; }
+  h1 { margin:0 0 4px; font-size:26px; letter-spacing:-0.5px; }
+  .sub { color:#7a6a58; font-size:14px; }
+  .filters { padding:10px 32px 8px; display:flex; gap:8px; flex-wrap:wrap;
+             position:sticky; top:0; background:var(--bg); z-index:10; }
+  .filters button { border:1px solid #d8cbb8; background:#fff; border-radius:999px;
+    padding:9px 16px; font-size:14px; cursor:pointer; color:var(--ink);
+    min-height:40px; }
+  .filters button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr));
+          gap:18px; padding:18px 32px 48px; }
+  @media (max-width: 700px) {
+    header { padding:18px 16px 6px; }
+    h1 { font-size:21px; }
+    .sub { font-size:13px; line-height:1.4; }
+    .filters { padding:8px 16px 8px; overflow-x:auto; flex-wrap:nowrap;
+               -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+    .filters::-webkit-scrollbar { display:none; }
+    .filters button { flex:0 0 auto; }
+    .grid { grid-template-columns:1fr; gap:14px; padding:12px 16px 40px; }
+    .card img, .noimg { height:200px; }
+    .title { font-size:16.5px; }
+    .meta { font-size:14px; }
+    .advice { font-size:13.5px; }
+    footer { padding:0 16px 32px; }
+  }
+  .card { background:var(--card); border-radius:14px; overflow:hidden;
+          box-shadow:0 1px 4px rgba(43,33,24,.08); display:flex; flex-direction:column;
+          position:relative; }
+  .card a.cardlink { position:absolute; inset:0; z-index:1; }
+  .card:active { transform:scale(.99); }
+  @media (hover:hover) { .card:hover { box-shadow:0 3px 14px rgba(43,33,24,.16); } }
+  .card img { width:100%; height:170px; object-fit:cover; background:#e8dfd2; }
+  .noimg { width:100%; height:170px; background:linear-gradient(135deg,#e8dfd2,#d8c6ad);
+           display:flex; align-items:center; justify-content:center; color:#9a8768; font-size:40px; }
+  .body { padding:14px 16px 16px; display:flex; flex-direction:column; gap:7px; flex:1; }
+  .top { display:flex; justify-content:space-between; align-items:start; gap:8px; }
+  .title { font-weight:650; font-size:15.5px; line-height:1.25; }
+  .title a { color:inherit; text-decoration:none; }
+  .title a:hover { color:var(--accent); }
+  .badge { font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; white-space:nowrap; }
+  .badge.new { background:var(--new); color:#fff; }
+  .badge.hood { background:#efe6d8; color:#6b5335; }
+  .meta { font-size:13.5px; color:#574835; }
+  .price { font-weight:650; color:var(--accent); }
+  .advice { margin-top:4px; background:#f6efe4; border-left:3px solid var(--accent);
+            border-radius:0 8px 8px 0; padding:9px 11px; font-size:13px; line-height:1.45; }
+  .advice .v { font-weight:700; text-transform:uppercase; font-size:11px; letter-spacing:.4px; }
+  .v.gooddeal { color:var(--new); } .v.fair { color:#8a6d00; }
+  .v.overpriced { color:#b32020; } .v.unpriced { color:#666; }
+  .offer { font-weight:600; }
+  .src { margin-top:auto; font-size:11.5px; color:#9a8768; padding-top:6px; }
+  footer { padding:0 32px 36px; font-size:12px; color:#9a8768; }
+</style>
+</head>
+<body>
+<header>
+  <h1>☕ Off a Bean — Site Hunt</h1>
+  <div class="sub">23 active retail listings · Wynwood &amp; Edgewater ·
+    1,500–3,000 sqft target · updated Dec 26, 9:00 AM</div>
+</header>
+<div class="filters">
+  <button class="on" data-f="all">All</button>
+  <button data-f="wynwood">Wynwood</button>
+  <button data-f="edgewater">Edgewater</button>
+  <button data-f="new">New (48h)</button>
+</div>
+<div class="grid">
+
+  <div class="card" data-hood="wynwood" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/194961/florida-274-wynwood" target="_blank"
+       aria-label="Open listing: 274 Wynwood"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/194961/a81e79357a7446f8834f58d0579d360f.JPG" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">274 Wynwood</div>
+        <div>
+          
+          <span class="badge hood">Wynwood</span>
+        </div>
+      </div>
+      <div class="meta">274 NW 27th St, Miami, FL 33127</div>
+      <div class="meta">1,765 sqft · <span class="price">$65/sqft/yr NNN</span>
+         · ≈$9,560/mo</div>
+      
+      <div class="advice">
+        <span class="v fair">fair</span>
+         · <span class="offer">offer: $57-62/sqft/yr NNN (~$8,400-9,100/mo base), plus ~$12-18/sqft NNN passthroughs</span><br>
+        At $65 NNN this sits just below the Wynwood median ($70) and inside the $50-80 IQR. NW 27th St between NW 2nd and 3rd Ave is decent Wynwood foot traffic but not the top-tier 2nd Ave core, so 5-12% off is realistic, especially on a 5-10 year term. Push for TI dollars or free rent (3-6 months) rather than only base-rent cuts. All-in occupancy runs ~$80/sqft, or ~$11,800/mo, so you need roughly $1.0-1.4M in annual revenue to stay under 10-15% of sales; that's achievable for a busy Wynwood café but not guaranteed. The red flag is the 'Office/Retail' description: confirm restaurant/food-service zoning, grease trap or venting feasibility, adequate electrical and plumbing, and any second-floor or poor-frontage issues before treating this as a café-ready space.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="wynwood" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/237992/florida-the-shops-on-2nd-ave" target="_blank"
+       aria-label="Open listing: The Wynwood Shops"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/237992/362b1b73f542437fbd19c7bfbac4b9df.jpg" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">The Wynwood Shops</div>
+        <div>
+          
+          <span class="badge hood">Wynwood</span>
+        </div>
+      </div>
+      <div class="meta">2399 NW 2nd Ave, Miami, FL 33127</div>
+      <div class="meta">915–1,800 sqft · <span class="price">price on request</span>
+        </div>
+      
+      <div class="advice">
+        <span class="v unpriced">unpriced</span>
+         · <span class="offer">offer: underwrite at $75-95/sqft/yr NNN base (+$15-20 NNN), target landing ~$75-85 with concessions</span><br>
+        The Wynwood Shops sits at NW 2nd Ave & 24th St, the core of Wynwood's prime walking corridor, so expect asks at or above the $80 75th-percentile comp rather than the $70 median. Hidden pricing usually signals a landlord fishing for a premium. The 915 sqft unit is too small for full seating, so focus on the ~1,800 sqft space. At ~$100-115/sqft all-in that's roughly $180-205K/yr occupancy, which needs $1.3-2M+ in revenue to stay under 10-15%. Get the quote in writing, then push for TI dollars, 3-6 months free rent, and caps on NNN increases. Confirm the restaurant use allows a grease trap, venting and adequate power before negotiating rent.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="wynwood" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/246089/florida-2300-nw-2nd-avenue" target="_blank"
+       aria-label="Open listing: 2300 NW 2nd Avenue"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/246089/c3c6607ba1cb4abfb1390d0f6f49af13.JPG" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">2300 NW 2nd Avenue</div>
+        <div>
+          
+          <span class="badge hood">Wynwood</span>
+        </div>
+      </div>
+      <div class="meta">2300 NW 2nd Ave, Miami, FL 33127</div>
+      <div class="meta">1,500–2,300 sqft · <span class="price">price on request</span>
+        </div>
+      
+      <div class="advice">
+        <span class="v unpriced">unpriced</span>
+         · <span class="offer">offer: underwrite at $75-90/sqft/yr NNN base (plus ~$15-20 passthroughs); open negotiations near $70-75</span><br>
+        2300 NW 2nd Ave next to Coyo Taco is core Wynwood with heavy foot traffic, so expect the landlord to aim above the $70 submarket median, likely $80-100 NNN. At 1,500-2,300 sqft that's roughly $140K-$275K all-in per year, which only pencils if you project $1.2M-$2M+ in revenue to stay under 12-15% occupancy cost, so the smaller end of the range is your target. Get written confirmation of the lease type, CAM/tax estimates, and whether 'move-in' means existing grease trap, venting, plumbing and a 200A+ electrical service. Push for 3-6 months free rent, a TI allowance if any buildout is needed, and a cap on CAM increases.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="wynwood" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/311056/florida-wynwood-25" target="_blank"
+       aria-label="Open listing: Wynwood 25"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/311056/29dbd09340d94fadaaee5e76f804b8f4.JPG" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">Wynwood 25</div>
+        <div>
+          
+          <span class="badge hood">Wynwood</span>
+        </div>
+      </div>
+      <div class="meta">240 NW 25th St, Miami, FL 33127</div>
+      <div class="meta">1,475–2,868 sqft · <span class="price">$70/sqft/yr NNN</span>
+         · ≈$8,604/mo</div>
+      
+      <div class="advice">
+        <span class="v fair">fair</span>
+         · <span class="offer">offer: $60-65/sqft/yr NNN</span><br>
+        At $70 NNN this sits right at the Wynwood median, and Wynwood 25 is a newer mixed-use building on the core NW 25th St corridor, so the ask is defensible rather than inflated. All-in with ~$15-20 NNN you're at ~$85-90/sqft, or roughly $10.5-11k/mo on 1,475 SF. That requires ~$900k-1.1M in annual revenue to stay under 12-15% occupancy cost, which is achievable at the smaller footprint but a stretch at 2,868 SF. With 3 spaces vacant, push for $60-65 base, 4-6 months free rent, and a meaningful TI allowance for grease trap/venting/plumbing (confirm restaurant infrastructure and that the use clause allows food), plus a cap on controllable NNN increases.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="wynwood" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/516263/florida-wynwood-creative-flex-space" target="_blank"
+       aria-label="Open listing: Wynwood Creative Flex Space"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/516263/2f4141da6cba4b0da0ae79423ff47cd1.JPG" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">Wynwood Creative Flex Space</div>
+        <div>
+          
+          <span class="badge hood">Wynwood</span>
+        </div>
+      </div>
+      <div class="meta">2887 NW 5th Ave, Miami, FL 33127</div>
+      <div class="meta">1,550–4,325 sqft · <span class="price">$60/sqft/yr NNN</span>
+         · ≈$7,750/mo</div>
+      
+      <div class="advice">
+        <span class="v fair">fair</span>
+         · <span class="offer">offer: $52-56/sqft/yr NNN</span><br>
+        At $60 NNN this sits below the $70 Wynwood median but it's at NW 29th St & 5th Ave, the northern edge, away from the NW 2nd Ave walking core, so the discount mostly reflects weaker foot traffic rather than a bargain. All-in occupancy runs about $72-80/sqft with $12-20 NNN, or roughly $9.3-10.3k/mo at 1,550 sqft, so you need about $750k-1M/yr in revenue to stay under 10-15%. That's a stretch for an off-core coffee shop without strong office/residential daytime traffic, so verify counts before committing. With 3 spaces vacant and a 'creative flex' label, push for $52-56 base, 3-6 months free rent, and a meaningful TI allowance for plumbing, grease trap, venting and power. Also confirm restaurant/food use zoning, a NNN cap, and that the space isn't raw shell.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="wynwood" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/750977/florida-wynwood-station-by-fifield" target="_blank"
+       aria-label="Open listing: Amara Wynwood by Fifield"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/750977/f9444054af944ab4b28f60066f694cb6.JPG" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">Amara Wynwood by Fifield</div>
+        <div>
+          
+          <span class="badge hood">Wynwood</span>
+        </div>
+      </div>
+      <div class="meta">45 NE 27th St, Miami, FL 33137</div>
+      <div class="meta">833–5,465 sqft · <span class="price">$80/sqft/yr NNN</span>
+         · ≈$5,553/mo</div>
+      
+      <div class="advice">
+        <span class="v fair">fair</span>
+         · <span class="offer">offer: $68-74/sqft/yr NNN</span><br>
+        At $80 NNN this sits at the 75th percentile of Wynwood comps (median $70), justified only if the frontage is on 27th St near the NW 2nd Ave core and benefits from Amara/Fifield new-build quality; add ~$15-20 in NNN passthroughs and you're at ~$95-100 all-in, so a 2,000 sqft space runs ~$16-17K/mo, which needs ~$1.4-1.9M annual revenue to stay under 10-15% occupancy cost, a stretch for most coffee shops. Push for $68-74 base with 4-6 months free rent and a meaningful TI allowance (new-construction shells often lack grease trap, venting, and plumbing for a food program), plus capped CAM increases. Confirm the second space actually fits your 1,500-3,000 sqft range, since the 833 sqft unit is too small and the 5,465 unit too big unless the landlord will demise it.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="wynwood" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/769339/florida-retail-in-the-core-of-wynwoods-pedestrian-district" target="_blank"
+       aria-label="Open listing: Retail in the Core of Wynwood's Pedestrian District"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/769339/042942ed2ef849d2ba38c7d851f1c237.PNG" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">Retail in the Core of Wynwood's Pedestrian District</div>
+        <div>
+          
+          <span class="badge hood">Wynwood</span>
+        </div>
+      </div>
+      <div class="meta">300 NW 29th St, Miami, FL 33127</div>
+      <div class="meta">1,561 sqft · <span class="price">$75/sqft/yr NNN</span>
+         · ≈$9,756/mo</div>
+      
+      <div class="advice">
+        <span class="v fair">fair</span>
+         · <span class="offer">offer: $65-70/sqft/yr NNN</span><br>
+        At $75 NNN this sits slightly above the $70 Wynwood median but within the $50-80 core range, which is reasonable for a true pedestrian-district location on NW 29th. All-in with ~$15 NNN, you're near $90/sqft, or about $11,700/mo for 1,561 sqft. That requires roughly $1.0-1.4M in annual revenue to stay under a 10-15% occupancy cost, which is achievable but tight for a 1,500 sqft coffee shop, so verify foot traffic on this specific block. The landlord has three spaces available, which suggests vacancy pressure. Push for $65-70 on a 7-10 year term with 4-6 months free rent and a TI allowance for grease trap, plumbing and venting, and get actual CAM/tax figures in writing before signing.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="edgewater" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/877346/florida-3635-ne-1st-ave" target="_blank"
+       aria-label="Open listing: Eve at the District"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/877346/27acb5e4ac1e426c841bc9547d0ade39.JPG" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">Eve at the District</div>
+        <div>
+          
+          <span class="badge hood">Edgewater</span>
+        </div>
+      </div>
+      <div class="meta">3635 Northeast 1st Avenue, Miami, FL 33137</div>
+      <div class="meta">1,655–3,041 sqft · <span class="price">price on request</span>
+        </div>
+      
+      <div class="advice">
+        <span class="v unpriced">unpriced</span>
+         · <span class="offer">offer: underwrite at $50-65/sqft/yr NNN (plus ~$12-18 passthroughs); open around $50 NNN</span><br>
+        3635 NE 1st Ave sits at the Midtown/Design District edge of 'Edgewater', a ground-floor retail podium under a newer residential building. It's a decent fit for a coffee shop with built-in resident traffic, but it's off the core Wynwood and Biscayne walking streets, so pedestrian flow is mostly from the building and neighborhood. Ignore the $220 median; with only 2 comps it's noise. Realistic Edgewater/Midtown-fringe new-construction retail trades around $45-70 NNN. Before you engage, get the base rent, NNN estimate, TI allowance, and free rent in writing. Also confirm grease trap/venting capability, a dedicated water/sewer line, and outdoor seating rights, since many residential podiums restrict cooking odors and hours. On a 1,655 sf space at ~$75 all-in, rent runs about $124k/yr, which needs roughly $1M+ in revenue to stay under 12% occupancy cost. Lean toward the smaller suite. New podium space that has sat vacant gives you leverage for 3-6 months free rent and $40-80/sf in TI on a 7-10 year term.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="wynwood" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/956563/florida-well-located-wynwood-retail" target="_blank"
+       aria-label="Open listing: Well Located Wynwood Retail On NW 25th Street"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/956563/047c2ba399144d2aa85ae0befc96658e.JPG" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">Well Located Wynwood Retail On NW 25th Street</div>
+        <div>
+          
+          <span class="badge hood">Wynwood</span>
+        </div>
+      </div>
+      <div class="meta">128-138 NW 25th St, Miami, FL 33127</div>
+      <div class="meta">2,000–4,000 sqft · <span class="price">price on request</span>
+        </div>
+      
+      <div class="advice">
+        <span class="v unpriced">unpriced</span>
+         · <span class="offer">offer: Underwrite at $65-85/sqft/yr NNN base (+$15-20 NNN), target landing ~$65-72 on a 2,000 sqft unit</span><br>
+        NW 25th St between N Miami Ave and NW 2nd Ave is core Wynwood foot traffic, so expect the landlord to pitch above the $70 median, likely $80-95. That puts all-in occupancy near $95-110/sqft, about $190-220K/yr on 2,000 sqft, which needs roughly $1.5M+ in annual revenue to stay under 15%. Take only the 2,000 sqft unit. Push for TI dollars or free rent, since an industrial/flex shell likely needs grease trap, venting, plumbing and restrooms. Confirm the zoning and certificate of occupancy allow food service before negotiating, and ask how long both units have sat vacant as leverage.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="wynwood" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/973907/florida-320-nw-25-st" target="_blank"
+       aria-label="Open listing: 314 - 318 NW 25 St"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/973907/303dc95355b2491dbd8dfa6d7e0a340c.JPG" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">314 - 318 NW 25 St</div>
+        <div>
+          
+          <span class="badge hood">Wynwood</span>
+        </div>
+      </div>
+      <div class="meta">318 Northwest 25th Street, Miami, FL 33127</div>
+      <div class="meta">2,343–5,225 sqft · <span class="price">$80/sqft/yr NNN</span>
+         · ≈$15,620/mo</div>
+      
+      <div class="advice">
+        <span class="v fair">fair</span>
+         · <span class="offer">offer: $68-74/sqft/yr NNN on the 2,343 sqft unit, with 4-6 months free rent and a meaningful TI allowance</span><br>
+        At $80 NNN the ask sits at the top of the Wynwood comp band (75th pct, ~14% over the $70 median). NW 25th St between NW 2nd and 3rd Ave is a legitimate core walking block, so the premium isn't crazy, but all-in you're looking at roughly $90-100/sqft once NNN passthroughs are added. That's about $17.5-19.5k/mo, or ~$215-230k/yr, which needs $1.5-2M+ in annual sales to stay under 10-15% occupancy cost, a stretch for a coffee shop without a strong evening or food program. Push for the minimum 2,343 sqft split, and get the landlord's NNN estimate in writing with a cap on controllable CAM. Confirm grease trap, venting, and power are in place (restaurant-zoned helps), and use the 5,225 sqft max and the listing's vacancy time as leverage for concessions or a 10-year term with modest bumps (3% max).
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="edgewater" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/1117234/florida-design-district-retail" target="_blank"
+       aria-label="Open listing: Design District Retail"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/1117234/336646b78369425a9b806bd56121a5bd.JPG" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">Design District Retail</div>
+        <div>
+          
+          <span class="badge hood">Edgewater</span>
+        </div>
+      </div>
+      <div class="meta">3620 NE 2nd Ave, Miami, FL 33137</div>
+      <div class="meta">1,550 sqft · <span class="price">$220/sqft/yr NNN</span>
+         · ≈$28,417/mo</div>
+      
+      <div class="advice">
+        <span class="v overpriced">overpriced</span>
+         · <span class="offer">offer: Not viable for a coffee shop. Even a 15% negotiation lands near $185-190/sqft NNN; only worth engaging at ~$90-110/sqft NNN, which this landlord won't do.</span><br>
+        3620 NE 2nd Ave is really Design District luxury-fashion pricing, not Edgewater. The $220 'median' comes from just 2 comps and likely includes this listing, so ignore it. At $220 base plus ~$15-20 NNN, you're at roughly $30-31k/mo, about $365k/yr. Keeping occupancy under 12-15% would require ~$2.5-3M/yr in sales from 1,550 sqft, which is unrealistic for a coffee shop. Pass. If you want a Design District-adjacent address, target off-core blocks of NE 2nd Ave or Edgewater (Biscayne/NE 4th Ct) in the $55-90 NNN range, and confirm the restaurant/grease-trap infrastructure claimed in this listing actually exists before trusting any 'Restaurant' tag.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="wynwood" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/1119529/florida-commercial-kitchen-miami-fl" target="_blank"
+       aria-label="Open listing: Commercial Kitchen | Wynwood, Miami, FL"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/1119529/48fe84facc3a4df3a97e21978067122e.JPG" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">Commercial Kitchen | Wynwood, Miami, FL</div>
+        <div>
+          
+          <span class="badge hood">Wynwood</span>
+        </div>
+      </div>
+      <div class="meta">1900 NE Miami Ct, Miami, FL 33132</div>
+      <div class="meta">192–8,292 sqft · <span class="price">price on request</span>
+        </div>
+      
+      <div class="advice">
+        <span class="v unpriced">unpriced</span>
+         · <span class="offer">offer: Underwrite at $50-70/sqft/yr NNN (plus ~$12-18 passthroughs) for a 1,500-3,000 sqft suite; open around $55 and target 8-12% off any quoted ask</span><br>
+        1900 NE Miami Ct sits on the Edgewater/Wynwood edge near Biscayne, not on core NW 2nd Ave foot traffic, so it should price at or below the $70 Wynwood median, closer to the $50-65 band. The headline '250 sq ft commercial kitchen' looks like a shared or ghost-kitchen unit, which is useless for a counter-plus-seating café. Ask the broker which suites in the 192-8,292 sf range are actually 1,500-3,000 sf with storefront glass, grease trap, hood, venting, and outdoor seating rights. Get the lease type, CAM/tax estimates, and vacancy history in writing before touring. If a suitable bay exists with kitchen infrastructure in place, that saves significant buildout cost and justifies paying near median, but push for TI and free rent if it has sat vacant. Make sure all-in occupancy stays under ~12% of projected sales.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="edgewater" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/1168435/florida-2125-biscayne-boulevard" target="_blank"
+       aria-label="Open listing: Prime Retail Space on Biscayne Boulevard in Edgewater"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/1168435/f21b26b044cc4a65b44e5aeb381e1654.webp" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">Prime Retail Space on Biscayne Boulevard in Edgewater</div>
+        <div>
+          
+          <span class="badge hood">Edgewater</span>
+        </div>
+      </div>
+      <div class="meta">2125 Biscayne Boulevard, Miami, FL 33137</div>
+      <div class="meta">1,288–4,842 sqft · <span class="price">$60/sqft/yr Gross</span>
+         · ≈$6,440/mo</div>
+      
+      <div class="advice">
+        <span class="v gooddeal">good deal</span>
+         · <span class="offer">offer: $52-57/sqft/yr Gross (target ~2,000-2,500 sqft ≈ $8,700-11,900/mo)</span><br>
+        $60 gross on Biscayne in Edgewater is effectively ~$40-50 NNN-equivalent, below even off-core Wynwood. Ignore the 'comp median' of $220, since two comps is noise and likely includes a mislabeled or outlier listing. The big red flag is that the description reads 'turnkey premium office suites with concierge', so confirm the space you'd take has ground-floor street frontage with signage and that retail/food use is permitted. Also confirm the building can support venting, grease trap, plumbing and extra electrical. If it's an upper-floor office suite it's useless for coffee regardless of price. If it's true ground-floor retail, push 5-12% off for a 5-7 year term and ask for 3-6 months free plus a TI allowance for the food buildout. Also clarify what 'gross' excludes, such as utilities, CAM escalations and tax increases over a base year.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="wynwood" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/1176240/florida-2701-northwest-2nd-avenue" target="_blank"
+       aria-label="Open listing: Flagship Retail / 2nd Gen Restaurant In Wynwood, Miami"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/1176240/803df2bd0b9d4d319a44642e3ab3c916.JPG" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">Flagship Retail / 2nd Gen Restaurant In Wynwood, Miami</div>
+        <div>
+          
+          <span class="badge hood">Wynwood</span>
+        </div>
+      </div>
+      <div class="meta">2701 Northwest 2nd Avenue, Miami, FL 33127</div>
+      <div class="meta">882–4,148 sqft · <span class="price">$130/sqft/yr NNN</span>
+         · ≈$9,555/mo</div>
+      
+      <div class="advice">
+        <span class="v overpriced">overpriced</span>
+         · <span class="offer">offer: $95-110/sqft/yr NNN on a ~1,500-2,000 sqft carve-out, with 3-6 months free rent and a TI/equipment credit</span><br>
+        At $130 NNN, the ask is nearly double the Wynwood comp median ($70) and well above the 75th percentile ($80). 2701 NW 2nd Ave sits on the core corridor, so some premium is fair, and 2nd-gen restaurant infrastructure (hood, grease trap, plumbing) saves real buildout dollars. Still, add $15-20 in NNN passthroughs and a 1,800 sqft space runs about $22-23K/mo all-in, which needs roughly $1.8-2.2M/yr in revenue to stay under 12-15% occupancy cost, a stretch for a coffee shop. Push for a demised 1,500-2,000 sqft unit, verify the existing hood and grease interceptor are code-compliant and transferable, and ask how long the space has been vacant before you counter. Walk if they won't get near $110 net.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="wynwood" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/1188682/florida-2200-nw-1st-ave" target="_blank"
+       aria-label="Open listing: 2200 NW 1st Ave"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/1188682/ec96d77017b84530aaebfbaf2813cfdf.jpg" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">2200 NW 1st Ave</div>
+        <div>
+          
+          <span class="badge hood">Wynwood</span>
+        </div>
+      </div>
+      <div class="meta">2200 NW 1st Ave, Miami, FL 33127</div>
+      <div class="meta">1,015–5,604 sqft · <span class="price">price on request</span>
+        </div>
+      
+      <div class="advice">
+        <span class="v unpriced">unpriced</span>
+         · <span class="offer">offer: underwrite at $55-70/sqft/yr NNN base (plus ~$12-18 passthroughs); open at ~$55-60 for a 2,000-2,500 sqft unit</span><br>
+        2200 NW 1st Ave sits on the western edge of core Wynwood (NW 1st Ave near 22nd St), close to the action but not on the prime NW 2nd Ave walking strip, so it should price near or slightly below the $70 submarket median, not at the $80-100 prime tier. Nine vacant spaces in one building is real leverage: push for 10-15% off ask, 4-6 months free rent, and a meaningful TI allowance for plumbing, grease and venting for the food program. Get written confirmation of lease type, CAM/tax estimates, and existing restaurant infrastructure before touring seriously. Also check why so much is vacant, whether it's new construction lease-up or weak foot traffic. At roughly $80+/sqft all-in on 2,200 sqft (~$176k/yr), you'd need about $1.2-1.75M in revenue to stay under the 10-15% occupancy cost threshold, so size down if the numbers are tight.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="wynwood" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/1208456/florida-jungle-at-43-75-nw-23rd-street" target="_blank"
+       aria-label="Open listing: Jungle at 43-75 NW 23rd Street"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/1208456/8bc0d372449d40ae8fe3bdd4b7708c79.jpg" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">Jungle at 43-75 NW 23rd Street</div>
+        <div>
+          
+          <span class="badge hood">Wynwood</span>
+        </div>
+      </div>
+      <div class="meta">43-75 NW 23rd Street, Miami, FL 33127</div>
+      <div class="meta">641–9,000 sqft · <span class="price">price on request</span>
+        </div>
+      
+      <div class="advice">
+        <span class="v unpriced">unpriced</span>
+         · <span class="offer">offer: underwrite at $60-75/sqft/yr NNN base (+$15-20 NNN), target a 1,500-2,500 sqft suite; open at ~$60</span><br>
+        NW 23rd St between Miami Ave and NW 1st Ave is core-adjacent Wynwood with good foot traffic but not the top NW 2nd Ave strip, so expect asks near the $70 comp median rather than the $90-100+ prime tier. Five vacant suites from 641 to 9,000 sqft give you leverage: push for free rent (3-6 months), a meaningful TI allowance for plumbing, grease and venting, and confirmation that restaurant/food use and the existing utilities are in place. Before touring, get the actual ask, lease type, and CAM/NNN estimate in writing. At ~$85-95 all-in on 2,000 sqft, that's roughly $180k/yr, so you need about $1.2-1.8M in revenue to keep occupancy at 10-15%. Pressure-test that before signing.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="wynwood" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/1235357/florida-165-nw-23rd-st-miami-fl-33127-4409" target="_blank"
+       aria-label="Open listing: 165 NW 23RD ST MIAMI FL 33127-4409"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/1235357/4713bca544cd4c46826dc924525fedb2.JPG" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">165 NW 23RD ST MIAMI FL 33127-4409</div>
+        <div>
+          
+          <span class="badge hood">Wynwood</span>
+        </div>
+      </div>
+      <div class="meta">165 NW 23RD ST, MIAMI, FL 33127-4409</div>
+      <div class="meta">3,000 sqft · <span class="price">$115/sqft/yr NNN</span>
+         · ≈$28,750/mo</div>
+      
+      <div class="advice">
+        <span class="v overpriced">overpriced</span>
+         · <span class="offer">offer: $85-95/sqft/yr NNN (open near $80, target ~$90 with TI/free rent)</span><br>
+        At $115 NNN this sits ~65% above the Wynwood median of $70 and well past the 75th percentile ($80). NW 23rd St is a genuine core hospitality block, but all-in occupancy runs about $125-135/sqft once ~$10-20 NNN passthroughs are added, roughly $32-34k/mo on 3,000 sqft. A coffee shop would need ~$2.6-4M/yr revenue to keep occupancy at 10-15%, which is unrealistic for this concept. Counter at $85-95 with 4-6 months free rent, a TI allowance and a 10-year term with options. If the landlord won't move below ~$100, walk or downsize, and confirm whether the 3,000 sqft is demisable and whether existing restaurant infrastructure (grease trap, hood, plumbing) offsets buildout cost.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="edgewater" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/1238982/florida-275-ne-18th-06-cu-06" target="_blank"
+       aria-label="Open listing: 275 NE 18th # 06 #CU-06"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/1238982/4c61800d614e412dbabbebe92a578fe4.JPG" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">275 NE 18th # 06 #CU-06</div>
+        <div>
+          
+          <span class="badge hood">Edgewater</span>
+        </div>
+      </div>
+      <div class="meta">275 NE 18th # 06 #CU-06, Miami, FL 33132</div>
+      <div class="meta">1,595 sqft · <span class="price">price on request</span>
+        </div>
+      
+      <div class="advice">
+        <span class="v unpriced">unpriced</span>
+         · <span class="offer">offer: underwrite at $50-65/sqft/yr NNN (~$80-130K/yr base), plus ~$12-18/sqft NNN passthroughs</span><br>
+        275 NE 18th St is the ground-floor commercial unit (CU-06) of a condo tower (Bay Parc/Edgewater area). It's a reasonable coffee-shop footprint at 1,595 sqft, but ignore the $220 'median.' Two comps is noise, and Edgewater ground-floor retail realistically trades around $45-70 NNN. Before you spend time on it, confirm three things: the condo association allows food use, there is venting/grease capability and enough power and water for an espresso line, and the parking or foot traffic is real, since these condo-podium units often sit vacant. That vacancy is your leverage to push for free rent and a TI allowance. All-in occupancy at ~$70-80/sqft comes to ~$115-130K/yr, so the shop needs ~$900K-1.2M in revenue to stay under 12-15%. Get the ask in writing and walk away if base comes in above ~$70.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="wynwood" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/1269521/florida-50-nw-21st-rd" target="_blank"
+       aria-label="Open listing: MIA21"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/1269521/bff7a1c054f949019e2d0f1a9fec9e25.JPG" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">MIA21</div>
+        <div>
+          
+          <span class="badge hood">Wynwood</span>
+        </div>
+      </div>
+      <div class="meta">50 Northwest 21st Street, Miami, FL 33127</div>
+      <div class="meta">2,500–10,000 sqft · <span class="price">$50/sqft/yr NNN</span>
+         · ≈$10,417/mo</div>
+      
+      <div class="advice">
+        <span class="v gooddeal">good deal</span>
+         · <span class="offer">offer: $44-48/sqft/yr NNN on ~2,500 sqft, plus 3-6 months free rent and a TI allowance</span><br>
+        At $50 NNN this sits at the 25th percentile of Wynwood comps (median $70), and NW 21st St just off N Miami Ave is a solid near-core location. All-in occupancy runs ~$60-70/sqft with passthroughs, or about $12.5-14.5k/mo for 2,500 sqft, which needs roughly $1.1-1.5M in annual revenue to stay under 10-15% occupancy cost. That is achievable but tight for a coffee shop. The big catch is that this is listed as office: confirm the zoning and certificate of occupancy allow food service, and check for a grease trap, venting, adequate electrical, restroom count and ground-floor street frontage before getting excited. With 4 spaces available and the building partly vacant, you have leverage to push base rent down 5-10% and win meaningful build-out concessions.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="wynwood" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/1284548/florida-3400-nw-7th-ave" target="_blank"
+       aria-label="Open listing: 3400 NW 7th Ave"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/1284548/b108d9b2f24f413d8984f66945c9cbe6.jpg" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">3400 NW 7th Ave</div>
+        <div>
+          
+          <span class="badge hood">Wynwood</span>
+        </div>
+      </div>
+      <div class="meta">3400 NW 7th Ave, Miami, FL 33127</div>
+      <div class="meta">750–1,550 sqft · <span class="price">$32/sqft/yr NNN</span>
+         · ≈$2,000/mo</div>
+      
+      <div class="advice">
+        <span class="v gooddeal">good deal</span>
+         · <span class="offer">offer: $28-31/sqft/yr NNN (target ~1,500 sqft unit, push for 3-6 months free rent + TI or landlord-funded grease trap/plumbing)</span><br>
+        At $32 NNN this is less than half the Wynwood median ($70) and well below the 25th percentile ($50), but that's because 3400 NW 7th Ave is industrial flex on the western edge near Allapattah, not walkable core Wynwood. Expect thin foot traffic, so it only works as a destination or roastery-café concept. Add ~$10-15 NNN passthroughs, so the all-in cost is roughly $42-47/sqft, about $5,500-6,000/mo at 1,500 sqft, which needs about $45-60k/month in revenue to stay under 10-15% occupancy cost. That revenue level is plausible only with strong parking, visibility and a draw. Six vacant units gives you leverage to ask for 5-10% off rent and concessions. Before signing, verify the zoning and certificate of use for food service, the venting and grease-trap feasibility, the restroom/ADA buildout cost, and whether 1,550 sqft is enough for full seating.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="wynwood" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/1290838/florida-197-nw-36-st" target="_blank"
+       aria-label="Open listing: RESTAURANT SPACE FOR LEASE | BUENA VISTA, MIAMI"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/1290838/113a4ee2f1ac481ab7323ad17d74bddb.PNG" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">RESTAURANT SPACE FOR LEASE | BUENA VISTA, MIAMI</div>
+        <div>
+          
+          <span class="badge hood">Wynwood</span>
+        </div>
+      </div>
+      <div class="meta">197 NW 36TH ST, MIAMI, FL 33127</div>
+      <div class="meta">2,225 sqft · <span class="price">price on request</span>
+        </div>
+      
+      <div class="advice">
+        <span class="v unpriced">unpriced</span>
+         · <span class="offer">offer: underwrite at $50-70/sqft/yr NNN (~$9,300-13,000/mo base + ~$2,000-3,700/mo passthroughs); open negotiations near $55</span><br>
+        36th St at Buena Vista sits on the northern edge of Wynwood, off the core walking grid, so it should price at or below the $70 comp median, not at prime-street rates. Corner visibility, outdoor seating and customer parking are real assets for a coffee shop, but at ~$12-16k/mo all-in you need roughly $1.1-1.5M+ in annual revenue to keep occupancy under 12-15%, which is ambitious for 2,225 sqft. Before touring, ask for the lease type, CAM/tax estimates, and what restaurant infrastructure is in place (grease trap, hood, venting, plumbing, electrical capacity). If it's a second-generation restaurant space, that saves major buildout cost, and you should use it to push for TI and free rent rather than pay a premium on base rent.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="wynwood" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/1292650/florida-dorissa-of-miami-building" target="_blank"
+       aria-label="Open listing: Dorissa of Miami Building"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/1292650/80c0580cce184817958a55ac50526e22.PNG" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">Dorissa of Miami Building</div>
+        <div>
+          
+          <span class="badge hood">Wynwood</span>
+        </div>
+      </div>
+      <div class="meta">2751 N Miami Ave, Miami, FL 33127</div>
+      <div class="meta">1,150–3,108 sqft · <span class="price">$45/sqft/yr NNN</span>
+         · ≈$4,312/mo</div>
+      
+      <div class="advice">
+        <span class="v gooddeal">good deal</span>
+         · <span class="offer">offer: $40-43/sqft/yr NNN (≈$55-60/sqft all-in with ~$12-17 passthroughs), target a 2,000-2,500 sqft suite</span><br>
+        At $45 NNN this sits below Wynwood's 25th percentile ($50) and well under the $70 median, but that discount reflects reality: it's on N Miami Ave at 27th, at the edge of core Wynwood, and the listing leads with 'Office.' Before anything else, confirm the ground-floor suites have street frontage and are zoned and permitted for food service. With 6 spaces available, the landlord is clearly carrying vacancy. Use that to push for 5-10% off base, plus 3-6 months free rent and a TI allowance. Retail conversion is the big cost risk: venting, grease trap, plumbing, 200A+ electric, and restroom/ADA work can easily run $100+/sqft if the space is office-grade shell. Get a firm number on NNN passthroughs and confirm signage and patio rights, because foot traffic here is thinner than on NW 2nd Ave, and revenue projections should be conservative enough to keep occupancy under ~12%.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+  <div class="card" data-hood="wynwood" data-new="0">
+    <a class="cardlink" href="https://www.crexi.com/lease/properties/1297813/florida-3032-nw-7th-ave" target="_blank"
+       aria-label="Open listing: 3032 NW 7th Ave"></a>
+    <img src="https://crexi.com/images/format=auto,width=620,height=400,fit=cover/lease-assets/1297813/606f280d324543d88853d0ef4d6a6346.JPG" alt="" loading="lazy">
+    
+    <div class="body">
+      <div class="top">
+        <div class="title">3032 NW 7th Ave</div>
+        <div>
+          
+          <span class="badge hood">Wynwood</span>
+        </div>
+      </div>
+      <div class="meta">3032 NW 7th Ave, Miami, FL 33127</div>
+      <div class="meta">2,750 sqft · <span class="price">price on request</span>
+        </div>
+      
+      <div class="advice">
+        <span class="v unpriced">unpriced</span>
+         · <span class="offer">offer: underwrite at $40-55/sqft/yr NNN (~$9,200-12,600/mo base + ~$3-4K/mo NNN)</span><br>
+        NW 7th Ave around 30th St sits on the western fringe of Wynwood, well off the NW 2nd Ave walking core, so it should price at or below the comp 25th percentile ($50) rather than the $70 median. Foot traffic is thinner and more car-dependent, so a coffee shop here relies on destination and neighborhood regulars, not tourist walk-ins. At 2,750 sqft, $50 NNN plus passthroughs runs about $160K+/yr all-in, which needs roughly $1.1-1.6M in annual revenue to stay under 10-15% occupancy cost, a stretch for this location. Before touring, get the ask, the lease type, current NNN estimates, and confirm whether the space has existing restaurant/food infrastructure (grease trap, venting, plumbing, power) and parking. Ask for 4-6 months free rent and a meaningful TI allowance, and note the office/retail listing tag suggests the space may need a full buildout.
+      </div>
+      
+      <div class="src">via crexi · first seen Dec 13</div>
+    </div>
+  </div>
+
+</div>
+<footer>Advisor notes are automated guidance from market data, not a formal appraisal or legal advice.
+Sources: Crexi, CommercialCafe. LoopNet inventory arrives via your saved-search email alerts.</footer>
+<script>
+document.querySelectorAll('.filters button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.filters button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  const f = b.dataset.f;
+  document.querySelectorAll('.card').forEach(c => {
+    const show = f === 'all' || c.dataset.hood === f || (f === 'new' && c.dataset.new === '1');
+    c.style.display = show ? '' : 'none';
+  });
+});
+</script>
+</body>
+</html>
